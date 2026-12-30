@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFL Playoff Pick'em</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ink: '#1E2A3A',
+            paper: '#F7F1E3',
+            card: '#FFFDF7',
+            vermilion: '#1B365D',
+            navy: '#1B365D',
+            teal: '#1F7A7A',
+            ochre: '#C58B2A',
+            manila: '#DEC18B',
+            manilaActive: '#FFFDF7',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F3EAD8;
+      color: #2C1E14;
+    }
+
+    /* Manila file folder tabs for playoff rounds */
+    .folder-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 6px 8px 0 8px;
+    }
+
+    .folder-tab {
+      position: relative;
+      background: #E8D5AE;
+      color: #1E2A3A;
+      border: 2px solid #CBB99B;
+      border-bottom: none;
+      border-radius: 12px 14px 0 0;
+      padding: 8px 16px 7px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 120ms ease, background-color 120ms ease;
+      box-shadow: inset 0 2px 0 rgba(255, 253, 247, 0.65);
+    }
+
+    .folder-tab:hover {
+      background: #F0E1C2;
+      transform: translateY(-1px);
+    }
+
+    .folder-tab.is-active {
+      background: #FFFDF7;
+      color: #1B365D;
+      padding-top: 10px;
+      margin-bottom: -2px;
+      border-bottom: 2px solid #FFFDF7;
+      box-shadow: none;
+      z-index: 2;
+    }
+
+    .folder-tab.is-active:hover {
+      background: #FFFDF7;
+      transform: none;
+    }
+
+    .tab-btn.is-active {
+      background-color: #1B365D;
+      border-color: #1B365D;
+      color: #FFFDF7;
+      box-shadow: inset 0 -3px 0 #1F7A7A;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      width: 12px;
+      height: 12px;
+      border: 2px solid #D6C4A5;
+      border-top-color: #1F7A7A;
+      border-radius: 9999px;
+      display: inline-block;
+      animation: spinSlow 0.8s linear infinite;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate3d(var(--dx), 110vh, 0) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 8px;
+      height: 12px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall var(--dur) ease-out forwards;
+    }
+
+    @keyframes cardConfettiFall {
+      0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate3d(var(--dx), 160px, 0) rotate(540deg); opacity: 0; }
+    }
+    .card-confetti-piece {
+      position: absolute;
+      top: 0;
+      width: 6px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 10;
+      animation: cardConfettiFall var(--dur) ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-5xl mx-auto px-4 py-6 space-y-4">
+    <!-- Header & Sync Controls -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-[#FFFDF7] border-2 border-[#CBB99B] rounded-2xl p-4 shadow-[0_4px_0_#1B365D]">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-[#1B365D]">Dogra Party NFL Playoffs 2027</h1>
+        <p class="text-xs font-mono text-[#1F7A7A]">Current Round: Wild Card Weekend</p>
+      </div>
+
+      <div class="flex flex-col items-start sm:items-end gap-1">
+        <button
+          id="syncBtn"
+          type="button"
+          onclick="loadSheetPicks(true)"
+          class="px-3.5 py-2 rounded-xl border-2 border-[#1B365D] bg-[#EAF4F4] text-[#1B365D] hover:bg-[#D6ECEC] font-mono text-xs font-extrabold transition"
+        >
+          ↻ SYNC
+        </button>
+        <div id="syncStatus" class="text-[11px] font-mono text-[#6B5B45] flex items-center gap-1.5 min-h-[16px]">
+          <span>Ready</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global Navigation Tabs -->
+    <nav class="grid grid-cols-4 gap-2" aria-label="Main sections">
+      <button type="button" data-tab="matchups" onclick="switchTab('matchups')" class="tab-btn py-2.5 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-xs font-black transition">GAMES</button>
+      <button type="button" data-tab="standings" onclick="switchTab('standings')" class="tab-btn py-2.5 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-xs font-black transition">RANK</button>
+      <button type="button" data-tab="picks" onclick="switchTab('picks')" class="tab-btn py-2.5 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-xs font-black transition">PICKS</button>
+      <button type="button" data-tab="grid" onclick="switchTab('grid')" class="tab-btn py-2.5 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-xs font-black transition">GRID</button>
+    </nav>
+
+    <!-- Manila File Folder Round Switcher (Directly below global nav) -->
+    <div class="pt-2">
+      <div id="roundSwitcher" class="folder-tabs" role="tablist" aria-label="Playoff rounds"></div>
+
+      <!-- Main Panel Connected to Active Folder Tab -->
+      <main class="bg-[#FFFDF7] border-2 border-[#CBB99B] rounded-b-2xl rounded-tr-2xl p-4 sm:p-5 space-y-4">
+        <div id="errorState" class="hidden rounded-xl border-2 border-vermilion bg-[#FDF1EC] px-4 py-3 text-xs font-mono text-[#7C2D12] flex items-start justify-between gap-3" role="alert" aria-live="assertive">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0 mt-0.5 text-vermilion" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2L1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/>
+            </svg>
+            <div class="space-y-1 min-w-0">
+              <div id="errorTitle" class="font-black uppercase tracking-wide">Error</div>
+              <div id="errorDetail" class="font-semibold break-words"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="errorRetryBtn" type="button" onclick="retryLastAction()" class="hidden px-2.5 py-1 rounded-lg border border-vermilion bg-[#FFFDF7] text-[#7C2D12] font-bold hover:bg-[#FDE4DC] transition">Retry</button>
+            <button type="button" onclick="clearErrorState()" aria-label="Dismiss error" class="px-1.5 py-0.5 rounded font-bold hover:bg-[#FDE4DC] transition">✕</button>
+          </div>
+        </div>
+
+        <div id="toastBanner" class="hidden rounded-xl border-2 border-[#CBB99B] bg-[#F7EFE0] px-4 py-2.5 text-xs font-mono font-bold"></div>
+      <!-- GAMES TAB -->
+      <section id="tab-matchups" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="roundHeading" class="text-base font-black uppercase tracking-wide text-[#1B365D]">Matchups</h2>
+          <span id="lockBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-full border border-[#C58B2A] bg-[#FDF6E7] text-[#8A5A10]"></span>
+        </div>
+        <div id="matchupsList" class="grid grid-cols-1 gap-3"></div>
+      </section>
+
+      <!-- RANK TAB -->
+      <section id="tab-standings" class="hidden space-y-3">
+        <h2 class="text-base font-black uppercase tracking-wide text-[#1B365D]">Standings</h2>
+        <div id="standingsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- PICKS TAB -->
+      <section id="tab-picks" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-black uppercase tracking-wide text-[#1B365D]">Submit Picks</h2>
+          <span id="picksLockNote" class="text-xs font-mono text-[#1F7A7A]"></span>
+        </div>
+        <div id="picksClosedBanner" class="hidden rounded-xl border-2 border-vermilion bg-[#FDF1EC] p-4 text-sm font-semibold text-[#7C2D12]"></div>
+        <form id="picksForm" novalidate onsubmit="submitPicks(event)" class="bg-[#FAF4E8] border-2 border-[#D6C4A5] rounded-2xl p-4 space-y-4">
+          <div>
+            <label for="playerName" class="block text-xs font-mono font-bold uppercase mb-1 text-[#1B365D]">Your Name</label>
+            <input
+              id="playerName"
+              type="text"
+              oninput="clearNameError()"
+              class="w-full rounded-xl border-2 border-[#CBB99B] px-3 py-2 text-sm bg-[#FFFDF7] text-[#1E2A3A] placeholder:text-[#8E7D65] focus:outline-none focus:border-[#1B365D]"
+            />
+            <div id="playerNameError" class="hidden mt-1.5 flex items-center gap-1.5 text-xs font-mono text-[#9A3412] px-1" role="alert">
+              <svg class="w-4 h-4 shrink-0 text-[#B91C1C]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2L1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/>
+              </svg>
+              <span id="playerNameErrorText">Please enter your name.</span>
+            </div>
+          </div>
+          <div id="picksGamesContainer" class="grid grid-cols-1 gap-3"></div>
+          <div class="flex justify-end">
+            <button type="submit" class="w-full sm:w-auto py-2.5 px-6 rounded-xl border-2 border-[#1B365D] bg-[#1B365D] text-[#FFFDF7] font-mono text-xs font-black tracking-wide hover:bg-[#142947] transition">
+              SUBMIT PICKS
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- GRID TAB -->
+      <section id="tab-grid" class="hidden space-y-3">
+        <h2 class="text-base font-black uppercase tracking-wide text-[#1B365D]">Picks Grid</h2>
+        <div class="bg-[#FFFDF7] border-2 border-[#CBB99B] rounded-xl overflow-x-auto">
+          <table class="w-full text-left font-mono text-xs text-[#1E2A3A]">
+            <thead id="gridHead" class="bg-[#E8F1F1] text-[#1B365D] border-b-2 border-[#CBB99B]"></thead>
+            <tbody id="gridBody"></tbody>
+          </table>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Optional Google Sheet CSV export URL (leave blank for local preview mode)
+    const SHEET_CSV_URL = '';
+    const PICK_LOCK_HOURS_BEFORE_KICKOFF = 3;
+
+    const ROUNDS = [
+      { id: 'wc', short: 'WC', label: 'Wild Card Weekend' },
+      { id: 'div', short: 'DIV', label: 'Divisional Round' },
+      { id: 'conf', short: 'CONF', label: 'Conference Championship' },
+      { id: 'sb', short: 'SB', label: 'Super Bowl' },
+    ];
+
+    // Pre-populated TBD placeholder schedule; swap in teams/kickoffs as announced
+    const games = [
+      { id: 'wc-1', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-16T16:30:00-05:00', timeLabel: 'Jan 16 · 4:30 PM', winner: null },
+      { id: 'wc-2', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-16T20:00:00-05:00', timeLabel: 'Jan 16 · 8:00 PM', winner: null },
+      { id: 'wc-3', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-17T13:00:00-05:00', timeLabel: 'Jan 17 · 1:00 PM', winner: null },
+      { id: 'wc-4', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-17T16:30:00-05:00', timeLabel: 'Jan 17 · 4:30 PM', winner: null },
+      { id: 'wc-5', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-17T20:15:00-05:00', timeLabel: 'Jan 17 · 8:15 PM', winner: null },
+      { id: 'wc-6', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-18T20:15:00-05:00', timeLabel: 'Jan 18 · 8:15 PM', winner: null },
+
+      { id: 'div-1', round: 'div', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-23T16:30:00-05:00', timeLabel: 'Jan 23 · 4:30 PM', winner: null },
+      { id: 'div-2', round: 'div', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-23T20:15:00-05:00', timeLabel: 'Jan 23 · 8:15 PM', winner: null },
+      { id: 'div-3', round: 'div', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-24T15:00:00-05:00', timeLabel: 'Jan 24 · 3:00 PM', winner: null },
+      { id: 'div-4', round: 'div', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-24T18:30:00-05:00', timeLabel: 'Jan 24 · 6:30 PM', winner: null },
+
+      { id: 'conf-1', round: 'conf', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-31T15:00:00-05:00', timeLabel: 'Jan 31 · 3:00 PM', winner: null },
+      { id: 'conf-2', round: 'conf', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-31T18:30:00-05:00', timeLabel: 'Jan 31 · 6:30 PM', winner: null },
+
+      { id: 'sb-1', round: 'sb', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-02-14T18:30:00-05:00', timeLabel: 'Feb 14 · 6:30 PM', winner: null },
+    ];
+
+    let currentTab = 'matchups';
+    let currentRound = getCurrentRoundId();
+    let players = [];
+    let selectedPicks = {};
+    let missingGameIds = new Set();
+    let isSyncing = false;
+    let consecutiveEmptySyncs = 0;
+    let lastErrorAction = null;
+
+    function getCurrentRoundId() {
+      const now = Date.now();
+      for (const r of ROUNDS) {
+        const roundGames = games.filter(g => g.round === r.id);
+        const maxKickoff = Math.max(...roundGames.map(g => new Date(g.kickoff).getTime()));
+        if (now <= maxKickoff + 4 * 60 * 60 * 1000) {
+          return r.id;
+        }
+      }
+      return ROUNDS[ROUNDS.length - 1].id;
+    }
+
+    function shieldSvg() {
+      return `<svg class="w-5 h-5 text-[#1F7A7A] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.8 8 11.3 4.6-1.5 8-6.2 8-11.3V5.5L12 2z"/>
+      </svg>`;
+    }
+
+    function teamLogoHtml(logoUrl, teamName) {
+      if (logoUrl) {
+        return `<img src="${logoUrl}" alt="${teamName}" class="w-7 h-7 object-contain shrink-0" onerror="this.style.display='none'" />`;
+      }
+      return shieldSvg();
+    }
+
+    let winnerObserver = null;
+
+    function launchCardConfetti(cardEl) {
+      if (!cardEl) return;
+      cardEl.querySelectorAll('.card-confetti-piece').forEach(el => el.remove());
+      const colors = ['#1B365D', '#1F7A7A', '#C58B2A', '#E8D5AE', '#FFFDF7'];
+      for (let i = 0; i < 18; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'card-confetti-piece';
+        piece.style.left = `${8 + Math.random() * 84}%`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`);
+        piece.style.setProperty('--dur', `${0.9 + Math.random() * 0.9}s`);
+        cardEl.appendChild(piece);
+        setTimeout(() => piece.remove(), 1900);
+      }
+    }
+
+    function observeWinnerCards() {
+      if (winnerObserver) {
+        winnerObserver.disconnect();
+      }
+      const cards = document.querySelectorAll('[data-winner-card="true"]');
+      if (!cards.length || typeof IntersectionObserver === 'undefined') return;
+
+      winnerObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const el = entry.target;
+          if (entry.isIntersecting) {
+            if (el.dataset.confettiFired !== 'true') {
+              launchCardConfetti(el);
+              el.dataset.confettiFired = 'true';
+            }
+          } else {
+            // Reset so confetti fires again when scrolled back into view
+            el.dataset.confettiFired = 'false';
+          }
+        });
+      }, { threshold: 0.35 });
+
+      cards.forEach(card => {
+        card.dataset.confettiFired = 'false';
+        winnerObserver.observe(card);
+      });
+    }
+
+    function getRoundLockInfo(roundId) {
+      const roundGames = games.filter(g => g.round === roundId);
+      if (roundGames.length === 0) {
+        return { locked: false, cutoffDate: new Date() };
+      }
+      const earliestKickoff = Math.min(...roundGames.map(g => new Date(g.kickoff).getTime()));
+      const cutoffMs = earliestKickoff - PICK_LOCK_HOURS_BEFORE_KICKOFF * 60 * 60 * 1000;
+      return {
+        locked: Date.now() >= cutoffMs,
+        cutoffDate: new Date(cutoffMs),
+      };
+    }
+
+    function setSyncStatus(syncing, text = '') {
+      const el = document.getElementById('syncStatus');
+      if (!el) return;
+      if (syncing) {
+        el.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Syncing…</span>`;
+      } else {
+        el.textContent = text || 'Ready';
+      }
+    }
+
+    function renderErrorState(title, detail, retryFn = null) {
+      const box = document.getElementById('errorState');
+      if (!box) return;
+      document.getElementById('errorTitle').textContent = title || 'Error';
+      document.getElementById('errorDetail').textContent = detail || '';
+      const retryBtn = document.getElementById('errorRetryBtn');
+      lastErrorAction = retryFn;
+      retryBtn.classList.toggle('hidden', typeof retryFn !== 'function');
+      box.classList.remove('hidden');
+    }
+
+    function clearErrorState() {
+      const box = document.getElementById('errorState');
+      if (box) box.classList.add('hidden');
+      lastErrorAction = null;
+    }
+
+    function retryLastAction() {
+      if (typeof lastErrorAction === 'function') {
+        const fn = lastErrorAction;
+        clearErrorState();
+        fn();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = message;
+      el.className = `rounded-xl border-2 px-4 py-2.5 text-xs font-mono font-bold ${
+        isError
+          ? 'border-[#B91C1C] bg-[#FDF1EC] text-[#7C2D12]'
+          : 'border-[#1F7A7A] bg-[#EAF4F4] text-[#1B365D]'
+      }`;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.tab === tabId);
+      });
+      ['matchups', 'standings', 'picks', 'grid'].forEach(id => {
+        const section = document.getElementById(`tab-${id}`);
+        if (section) section.classList.toggle('hidden', id !== tabId);
+      });
+      if (tabId === 'standings' || tabId === 'grid') {
+        renderStandingsAndGrid();
+      } else if (tabId === 'picks') {
+        renderPicksForm();
+      } else if (tabId === 'matchups') {
+        renderMatchups();
+      }
+    }
+
+    function switchRound(roundId) {
+      currentRound = roundId;
+      missingGameIds.clear();
+      renderAll();
+    }
+
+    function renderRoundSwitcher() {
+      const container = document.getElementById('roundSwitcher');
+      if (!container) return;
+      const availableRounds = ROUNDS.filter(r => games.some(g => g.round === r.id));
+      container.innerHTML = availableRounds.map(r => {
+        const active = r.id === currentRound;
+        return `<button type="button" role="tab" aria-selected="${active}" onclick="switchRound('${r.id}')" class="folder-tab ${active ? 'is-active' : ''}">${r.short}</button>`;
+      }).join('');
+    }
+
+    function clearNameError() {
+      const input = document.getElementById('playerName');
+      const err = document.getElementById('playerNameError');
+      if (input) {
+        input.classList.remove('border-[#B91C1C]', 'bg-[#FDF1EC]');
+        input.classList.add('border-[#CBB99B]', 'bg-[#FFFDF7]');
+      }
+      if (err) err.classList.add('hidden');
+    }
+
+    function showNameError(message) {
+      const input = document.getElementById('playerName');
+      const err = document.getElementById('playerNameError');
+      const text = document.getElementById('playerNameErrorText');
+      if (input) {
+        input.classList.remove('border-[#CBB99B]', 'bg-[#FFFDF7]');
+        input.classList.add('border-[#B91C1C]', 'bg-[#FDF1EC]');
+      }
+      if (text) text.textContent = message;
+      if (err) err.classList.remove('hidden');
+    }
+
+    function selectPick(gameId, side) {
+      selectedPicks[gameId] = `${side}:${gameId}`;
+      missingGameIds.delete(gameId);
+      renderPicksForm();
+    }
+
+    function renderPicksForm() {
+      const lockInfo = getRoundLockInfo(currentRound);
+      const note = document.getElementById('picksLockNote');
+      const closedBanner = document.getElementById('picksClosedBanner');
+      const form = document.getElementById('picksForm');
+      const container = document.getElementById('picksGamesContainer');
+
+      if (lockInfo.locked) {
+        if (note) note.textContent = 'Picks closed';
+        if (closedBanner) {
+          closedBanner.textContent = `Picks for this round locked at ${lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.`;
+          closedBanner.classList.remove('hidden');
+        }
+        if (form) form.classList.add('hidden');
+        return;
+      }
+
+      if (note) {
+        note.textContent = `Locks ${lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`;
+      }
+      if (closedBanner) closedBanner.classList.add('hidden');
+      if (form) form.classList.remove('hidden');
+
+      const roundGames = games.filter(g => g.round === currentRound);
+      container.innerHTML = roundGames.map(g => {
+        const current = selectedPicks[g.id] || '';
+        const isMissing = missingGameIds.has(g.id);
+        const renderOption = (side) => {
+          const isSelected = current === `${side}:${g.id}`;
+          return `
+            <button
+              type="button"
+              onclick="selectPick('${g.id}', '${side}')"
+              class="flex-1 flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-left transition ${
+                isSelected
+                  ? 'border-[#1B365D] bg-[#1B365D] text-[#FFFDF7]'
+                  : 'border-[#E3D5BC] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D]'
+              }"
+            >
+              ${teamLogoHtml(g[`${side}Logo`], g[side])}
+              <span class="font-bold text-xs truncate">${g[side]}</span>
+            </button>
+          `;
+        };
+        return `
+          <div class="space-y-1">
+            <div class="rounded-xl border-2 p-3 space-y-2 ${
+              isMissing
+                ? 'border-[#B91C1C] bg-[#FDF1EC]'
+                : 'border-[#D6C4A5] bg-[#FFFDF7]'
+            }">
+              <div class="text-[10px] font-mono font-bold uppercase text-[#1F7A7A]">${g.timeLabel}</div>
+              <div class="flex gap-2">
+                ${renderOption('away')}
+                ${renderOption('home')}
+              </div>
+            </div>
+            ${isMissing ? `
+              <div class="flex items-center gap-1.5 text-xs font-mono text-[#9A3412] px-1" role="alert">
+                <svg class="w-4 h-4 shrink-0 text-[#B91C1C]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2L1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/>
+                </svg>
+                <span>Please select a winner for this game.</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function submitPicks(event) {
+      event.preventDefault();
+      const lockInfo = getRoundLockInfo(currentRound);
+      if (lockInfo.locked) {
+        renderErrorState('Round Locked', 'Picks can no longer be submitted for this round.');
+        return;
+      }
+
+      const nameInput = document.getElementById('playerName');
+      const playerName = nameInput ? nameInput.value.trim() : '';
+      let hasError = false;
+
+      if (!playerName) {
+        showNameError('Please enter your name.');
+        hasError = true;
+      } else {
+        clearNameError();
+      }
+
+      const roundGames = games.filter(g => g.round === currentRound);
+      missingGameIds = new Set();
+      roundGames.forEach(g => {
+        if (!selectedPicks[g.id]) {
+          missingGameIds.add(g.id);
+          hasError = true;
+        }
+      });
+      renderPicksForm();
+
+      if (hasError) return;
+
+      const existing = players.find(p => p.name.toLowerCase() === playerName.toLowerCase());
+      if (existing) {
+        existing.picks = { ...existing.picks, ...selectedPicks };
+      } else {
+        players.push({ name: playerName, picks: { ...selectedPicks } });
+      }
+      clearErrorState();
+      showToast(`Picks saved for ${playerName}!`);
+      renderMatchups();
+      renderStandingsAndGrid();
+    }
+
+    function renderMatchups() {
+      const roundObj = ROUNDS.find(r => r.id === currentRound) || ROUNDS[0];
+      document.getElementById('roundHeading').textContent = roundObj.label;
+
+      const lockInfo = getRoundLockInfo(currentRound);
+      const badge = document.getElementById('lockBadge');
+      badge.textContent = lockInfo.locked
+        ? `PICKS LOCKED (${PICK_LOCK_HOURS_BEFORE_KICKOFF}h pre-KO)`
+        : `Picks loaded at: ${lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`;
+
+      const roundGames = games.filter(g => g.round === currentRound);
+      document.getElementById('matchupsList').innerHTML = roundGames.map(g => {
+        const renderTeamCard = (side) => {
+          const teamName = g[side];
+          const record = g[`${side}Record`] || '0-0';
+          const logo = g[`${side}Logo`] || '';
+          const isWinner = g.winner === side;
+          const isLoser = g.winner && g.winner !== side;
+          const pickValue = `${side}:${g.id}`;
+          const pickers = lockInfo.locked
+            ? players.filter(p => p.picks && p.picks[g.id] === pickValue).map(p => p.name)
+            : [];
+
+          return `
+            <div
+              ${isWinner ? 'data-winner-card="true"' : ''}
+              class="relative overflow-hidden w-full text-left rounded-xl border-2 p-3 transition flex flex-col gap-2 ${
+                isWinner
+                  ? 'border-[#1F7A7A] bg-[#EAF4F4] ring-2 ring-[#1F7A7A]/25'
+                  : isLoser
+                    ? 'border-[#E3D5BC] bg-[#F5EFE2] opacity-60'
+                    : 'border-[#E3D5BC] bg-[#FFFDF7]'
+              }"
+            >
+              <div class="relative z-20 flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${teamLogoHtml(logo, teamName)}
+                  <div class="min-w-0">
+                    <div class="font-black text-sm text-[#1E2A3A] truncate">${teamName}</div>
+                    <div class="font-mono text-[11px] font-bold text-[#1F7A7A]">${record}</div>
+                  </div>
+                </div>
+                ${isWinner ? `
+                  <span class="shrink-0 w-6 h-6 rounded-full bg-[#1F7A7A] text-[#FFFDF7] flex items-center justify-center" title="Winner">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </span>
+                ` : ''}
+              </div>
+              <div class="relative z-20 border-t border-[#E8DCC6] pt-2">
+                ${!lockInfo.locked
+                  ? `<span class="font-mono text-[10px] text-[#8E7D65]">Picks hidden until sheet unlocks</span>`
+                  : pickers.length === 0
+                    ? `<span class="font-mono text-[10px] text-[#8E7D65]">No picks</span>`
+                    : `<div class="flex flex-wrap gap-1">${pickers.map(name => `<span class="px-1.5 py-0.5 rounded bg-[#FAF4E8] border border-[#D6C4A5] font-mono text-[10px] font-bold text-[#1B365D]">${name}</span>`).join('')}</div>`
+                }
+              </div>
+            </div>
+          `;
+        };
+
+        return `
+          <article class="bg-[#FAF4E8] border-2 border-[#CBB99B] rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+              <span class="uppercase font-bold text-[#1F7A7A]">${g.timeLabel}</span>
+              ${g.winner ? `<span class="text-[#7C6248]">Final</span>` : ''}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${renderTeamCard('away')}
+              ${renderTeamCard('home')}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      observeWinnerCards();
+    }
+
+    function renderStandingsAndGrid() {
+      const container = document.getElementById('standingsList');
+      const roundGames = games.filter(g => g.round === currentRound);
+      const lockInfo = getRoundLockInfo(currentRound);
+
+      if (!lockInfo.locked) {
+        const unlockStr = lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        container.innerHTML = `<div class="col-span-full bg-[#FAF4E8] border-2 border-[#E3D5BC] rounded-xl py-4 px-4 font-mono text-xs text-[#7C6248]">Standings unlock at ${unlockStr}.</div>`;
+        document.getElementById('gridHead').innerHTML = '';
+        document.getElementById('gridBody').innerHTML = `<tr><td class="py-4 px-3 text-[#6B5B45]">Picks grid unlocks at ${unlockStr}.</td></tr>`;
+        return;
+      }
+
+      if (players.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-[#FAF4E8] border-2 border-[#E3D5BC] rounded-xl py-4 px-4 font-mono text-xs text-[#7C6248]">No picks synced yet.</div>`;
+      } else {
+        container.innerHTML = players.map((p, idx) => `
+          <article class="bg-[#FAF4E8] border-2 border-[#E3D5BC] rounded-xl px-4 py-3 flex items-center justify-between gap-3 font-mono text-xs text-[#1E2A3A]">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-lg border border-[#C58B2A] bg-[#FDF6E7] text-[#1B365D] font-black flex items-center justify-center shrink-0">#${idx + 1}</span>
+              <span class="font-bold text-sm text-[#1E2A3A] truncate">${p.name}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] uppercase text-[#1F7A7A] font-bold">Correct</div>
+              <div class="text-sm font-black text-[#1B365D]">0</div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.getElementById('gridHead').innerHTML = `
+        <tr>
+          <th class="py-2 px-3">Player</th>
+          ${roundGames.map(g => `<th class="py-2 px-3">${g.id.toUpperCase()}</th>`).join('')}
+        </tr>
+      `;
+      document.getElementById('gridBody').innerHTML = players.length === 0
+        ? `<tr><td colspan="${roundGames.length + 1}" class="py-4 px-3 text-[#6B5B45]">No picks to display.</td></tr>`
+        : players.map(p => `
+            <tr class="border-t border-[#E8DCC6]">
+              <td class="py-2 px-3 font-bold text-[#1B365D]">${p.name}</td>
+              ${roundGames.map(g => `<td class="py-2 px-3">${(p.picks[g.id] || '—').split(':')[0].toUpperCase()}</td>`).join('')}
+            </tr>
+          `).join('');
+    }
+
+    async function loadSheetPicks(force = false) {
+      if (isSyncing && !force) return;
+
+      const lockInfo = getRoundLockInfo(currentRound);
+      if (!lockInfo.locked) {
+        const unlockStr = lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        setSyncStatus(false, `Locked until ${unlockStr}`);
+        renderStandingsAndGrid();
+        return;
+      }
+
+      isSyncing = true;
+      setSyncStatus(true);
+
+      try {
+        if (!SHEET_CSV_URL) {
+          const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setSyncStatus(false, `Last Sync: ${nowStr}`);
+          return;
+        }
+
+        const sep = SHEET_CSV_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${SHEET_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        if (!text || text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+          throw new Error('Sheet returned HTML instead of CSV. Check sharing & publish settings.');
+        }
+        const lines = text.trim().split(/\r?\n/).filter(Boolean);
+
+        if (lines.length < 2) {
+          consecutiveEmptySyncs += 1;
+          if (consecutiveEmptySyncs >= 2) {
+            players = [];
+            renderStandingsAndGrid();
+          }
+          renderErrorState(
+            'Empty Sheet',
+            'No player rows found in the synced CSV. Keeping previous picks until confirmed empty.',
+            () => loadSheetPicks(true)
+          );
+        } else {
+          consecutiveEmptySyncs = 0;
+          const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+          const parsedPlayers = [];
+          lines.slice(1).forEach(line => {
+            const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+            const rowName = (cols[0] || '').trim();
+            if (!rowName) return;
+
+            if (rowName.toUpperCase() === 'WINNER' || rowName.toUpperCase() === 'WINNERS') {
+              headers.forEach((header, idx) => {
+                const val = (cols[idx] || '').trim();
+                if (!val || idx === 0) return;
+                const game = games.find(g => g.id.toLowerCase() === header.toLowerCase());
+                if (!game) return;
+                if (val.toLowerCase() === 'away' || val.toLowerCase() === game.away.toLowerCase()) {
+                  game.winner = 'away';
+                } else if (val.toLowerCase() === 'home' || val.toLowerCase() === game.home.toLowerCase()) {
+                  game.winner = 'home';
+                }
+              });
+              return;
+            }
+
+            const picks = {};
+            headers.forEach((header, idx) => {
+              if (idx === 0) return;
+              const game = games.find(g => g.id.toLowerCase() === header.toLowerCase());
+              const val = (cols[idx] || '').trim();
+              if (game && val) {
+                if (val.toLowerCase() === 'away' || val.toLowerCase() === game.away.toLowerCase()) {
+                  picks[game.id] = `away:${game.id}`;
+                } else if (val.toLowerCase() === 'home' || val.toLowerCase() === game.home.toLowerCase()) {
+                  picks[game.id] = `home:${game.id}`;
+                }
+              }
+            });
+            parsedPlayers.push({ name: rowName, picks });
+          });
+          players = parsedPlayers;
+          clearErrorState();
+          renderMatchups();
+          renderStandingsAndGrid();
+        }
+
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setSyncStatus(false, `Last Sync: ${nowStr}`);
+      } catch (err) {
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setSyncStatus(false, `Last Sync: ${nowStr}`);
+        const message = err && err.message ? err.message : 'Unable to reach Google Sheets.';
+        renderErrorState('Sync Failed', message, () => loadSheetPicks(true));
+        showToast(`Sync failed: ${message}`, true);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function renderAll() {
+      renderRoundSwitcher();
+      renderMatchups();
+      renderPicksForm();
+      renderStandingsAndGrid();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.addEventListener('error', (event) => {
+        renderErrorState('Runtime Error', event.message || 'An unexpected script error occurred.');
+      });
+      window.addEventListener('unhandledrejection', (event) => {
+        const reason = event.reason && event.reason.message ? event.reason.message : String(event.reason || 'Promise rejected');
+        renderErrorState('Async Error', reason);
+      });
+      switchTab('matchups');
+      renderAll();
+      loadSheetPicks(true);
+      setInterval(() => {
+        if (currentTab === 'picks' || currentTab === 'matchups') {
+          renderMatchups();
+          renderPicksForm();
+        }
+      }, 60000);
+    });
+  </script>
+</body>
+</html>
