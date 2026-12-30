@@ -164,6 +164,67 @@
   </style>
 </head>
 <body class="min-h-screen antialiased">
+  <!-- Live Game Banner (hidden until ESPN reports a game with state === 'in') -->
+  <div id="liveGameBanner" class="hidden sticky top-0 z-40 border-b-2 border-[#1B365D] bg-[#FAF6EE]/95 backdrop-blur shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#B91C1C] px-2.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-[#FFFDF7] shrink-0">
+            <span class="h-2 w-2 rounded-full bg-[#FFFDF7] animate-pulse"></span>
+            Live
+          </span>
+          <span id="liveClock" class="font-mono text-xs font-extrabold text-[#1B365D]"></span>
+          <span id="liveSituation" class="font-mono text-xs text-[#6B5B45] truncate"></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="liveGameSwitcher" class="flex flex-wrap gap-1"></div>
+          <button
+            id="liveStatsToggleBtn"
+            type="button"
+            onclick="toggleLiveStatsPanel()"
+            aria-expanded="false"
+            class="px-2.5 py-1 rounded-lg border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1B365D] hover:border-[#1B365D] font-mono text-[11px] font-bold transition"
+          >
+            Stats
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 items-center gap-2 text-center">
+        <div class="flex items-center justify-end gap-2 min-w-0">
+          <div class="text-right min-w-0">
+            <div class="flex items-center justify-end gap-1.5">
+              <span id="liveAwayPoss" class="hidden text-[#C58B2A] text-xs" title="Possession">●</span>
+              <span id="liveAwayName" class="font-mono text-xs sm:text-sm font-black text-[#1B365D] truncate"></span>
+            </div>
+            <div id="liveAwayTimeouts" class="mt-0.5 flex justify-end gap-1" aria-label="Away timeouts"></div>
+          </div>
+          <img id="liveAwayLogo" src="" alt="" class="w-7 h-7 object-contain shrink-0" onerror="this.style.display='none'" />
+          <span id="liveAwayScore" class="font-mono text-xl sm:text-2xl font-black tabular-nums text-[#1B365D]">0</span>
+        </div>
+
+        <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#6B5B45]">vs</div>
+
+        <div class="flex items-center justify-start gap-2 min-w-0">
+          <span id="liveHomeScore" class="font-mono text-xl sm:text-2xl font-black tabular-nums text-[#1B365D]">0</span>
+          <img id="liveHomeLogo" src="" alt="" class="w-7 h-7 object-contain shrink-0" onerror="this.style.display='none'" />
+          <div class="text-left min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="liveHomeName" class="font-mono text-xs sm:text-sm font-black text-[#1B365D] truncate"></span>
+              <span id="liveHomePoss" class="hidden text-[#C58B2A] text-xs" title="Possession">●</span>
+            </div>
+            <div id="liveHomeTimeouts" class="mt-0.5 flex justify-start gap-1" aria-label="Home timeouts"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="liveStatsPanel" class="hidden border-t border-[#CBB99B] pt-2">
+        <div id="liveStatsRows" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono text-xs"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-3 sm:space-y-4">
     <!-- Header & Sync Controls -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-[#FFFDF7] border-2 border-[#CBB99B] rounded-2xl p-3.5 sm:p-4">
@@ -313,7 +374,7 @@
 
     // Pre-populated Wild Card Weekend schedule; picks and winners start empty until submitted/synced
     const games = [
-      { id: 'wc-1', round: 'wc', away: 'Houston Texans', awayRecord: '11-6', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/hou.png', home: 'Baltimore Ravens', homeRecord: '12-5', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/bal.png', kickoff: '2026-12-30T19:30:00-05:00', timeLabel: 'Dec 30 · 7:30 PM', winner: null },
+      { id: 'wc-1', round: 'wc', away: 'Houston Texans', awayRecord: '11-6', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/hou.png', home: 'Baltimore Ravens', homeRecord: '12-5', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/bal.png', kickoff: '2026-12-31T15:00:00-05:00', timeLabel: 'Dec 31 · 3:00 PM', winner: null },
       { id: 'wc-2', round: 'wc', away: 'Green Bay Packers', awayRecord: '10-7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/gb.png', home: 'Philadelphia Eagles', homeRecord: '13-4', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/phi.png', kickoff: '2027-01-16T20:00:00-05:00', timeLabel: 'Jan 16 · 8:00 PM', winner: null },
       { id: 'wc-3', round: 'wc', away: 'Denver Broncos', awayRecord: '10-7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/den.png', home: 'Buffalo Bills', homeRecord: '13-4', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/buf.png', kickoff: '2027-01-17T13:00:00-05:00', timeLabel: 'Jan 17 · 1:00 PM', winner: null },
       { id: 'wc-4', round: 'wc', away: 'Minnesota Vikings', awayRecord: '12-5', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/min.png', home: 'Los Angeles Rams', homeRecord: '11-6', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/lar.png', kickoff: '2027-01-17T16:30:00-05:00', timeLabel: 'Jan 17 · 4:30 PM', winner: null },
@@ -909,8 +970,17 @@
             return a.player.name.localeCompare(b.player.name);
           });
 
-        container.innerHTML = rankedPlayers.map(({ player: p, correct }, idx) => {
-          const isLeader = idx === 0;
+        // Assign standard competition ranks (1, 1, 3...) so tied scores share the same rank
+        let currentRank = 1;
+        const rankedWithTies = rankedPlayers.map((entry, idx) => {
+          if (idx > 0 && entry.correct < rankedPlayers[idx - 1].correct) {
+            currentRank = idx + 1;
+          }
+          return { ...entry, rank: currentRank };
+        });
+
+        container.innerHTML = rankedWithTies.map(({ player: p, correct, rank }) => {
+          const isLeader = rank === 1;
           return `
             <article class="w-full rounded-xl font-mono text-xs text-[#1E2A3A] flex items-center justify-between gap-3 ${
               isLeader
@@ -922,7 +992,7 @@
                   isLeader
                     ? 'w-9 h-9 text-sm border-[#C58B2A] bg-[#C58B2A] text-[#FFFDF7]'
                     : 'w-7 h-7 text-xs border-[#C58B2A] bg-[#FDF6E7] text-[#1B365D]'
-                }">#${idx + 1}</span>
+                }">#${rank}</span>
                 <div class="min-w-0">
                   <div class="font-bold text-[#1E2A3A] truncate ${isLeader ? 'text-base sm:text-lg font-black text-[#1B365D]' : 'text-sm'}">${p.name}</div>
                   ${isLeader ? `<div class="text-[10px] uppercase tracking-wider font-extrabold text-[#8A5A10]">Leader</div>` : ''}
@@ -1151,6 +1221,180 @@
       updateSyncButtonState();
     }
 
+    // --- Live Game Banner (ESPN scoreboard + box score summary, hidden when no game is live) ---
+    const ESPN_SCOREBOARD_URL = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
+    const ESPN_SUMMARY_URL = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary';
+
+    let liveGamesCache = [];
+    let activeLiveEventId = null;
+    let liveStatsExpanded = false;
+
+    function renderLiveTimeouts(containerId, remaining = 3) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const safe = Math.max(0, Math.min(3, Number(remaining ?? 0)));
+      el.innerHTML = [0, 1, 2]
+        .map(i => `<span class="h-1.5 w-3.5 rounded-sm ${i < safe ? 'bg-[#1B365D]' : 'bg-[#D6C4A5]'}"></span>`)
+        .join('');
+    }
+
+    function hideLiveBanner() {
+      const banner = document.getElementById('liveGameBanner');
+      if (banner) banner.classList.add('hidden');
+      activeLiveEventId = null;
+    }
+
+    function pickKeyLiveStats(boxscoreTeams = []) {
+      if (!Array.isArray(boxscoreTeams) || boxscoreTeams.length < 2) return [];
+      const wanted = ['totalYards', 'netPassingYards', 'rushingYards', 'turnovers', 'firstDowns', 'thirdDownEff'];
+      const mapTeam = (teamObj) => {
+        const out = {};
+        for (const s of (teamObj.statistics || [])) {
+          if (wanted.includes(s.name)) out[s.name] = { label: s.label || s.name, value: s.displayValue };
+        }
+        return out;
+      };
+      const awayStats = mapTeam(boxscoreTeams[0]);
+      const homeStats = mapTeam(boxscoreTeams[1]);
+      return wanted
+        .filter(k => awayStats[k] || homeStats[k])
+        .map(k => ({
+          label: (awayStats[k] || homeStats[k]).label,
+          away: awayStats[k]?.value ?? '-',
+          home: homeStats[k]?.value ?? '-',
+        }));
+    }
+
+    async function fetchLiveBoxscoreStats(eventId) {
+      if (!eventId) return [];
+      try {
+        const res = await fetch(`${ESPN_SUMMARY_URL}?event=${encodeURIComponent(eventId)}`, { cache: 'no-store' });
+        if (!res.ok) return [];
+        const data = await res.json();
+        return pickKeyLiveStats(data?.boxscore?.teams);
+      } catch {
+        return [];
+      }
+    }
+
+    function renderLiveBanner(event, statsRows = []) {
+      const banner = document.getElementById('liveGameBanner');
+      if (!banner || !event) return hideLiveBanner();
+
+      const comp = event.competitions?.[0];
+      const competitors = comp?.competitors || [];
+      const away = competitors.find(c => c.homeAway === 'away') || competitors[0];
+      const home = competitors.find(c => c.homeAway === 'home') || competitors[1];
+      if (!away || !home) return hideLiveBanner();
+
+      banner.classList.remove('hidden');
+
+      const status = comp?.status || event.status || {};
+      const period = status.period ? `Q${status.period}` : '';
+      const clock = status.displayClock || '';
+      const shortDetail = status.type?.shortDetail || [period, clock].filter(Boolean).join(' ');
+      document.getElementById('liveClock').textContent = shortDetail || 'IN PROGRESS';
+
+      const sit = comp?.situation || {};
+      const possId = sit.possession;
+      document.getElementById('liveSituation').textContent = sit.downDistanceText || sit.shortDownDistanceText || '';
+
+      document.getElementById('liveAwayName').textContent = away.team?.abbreviation || away.team?.shortDisplayName || 'AWAY';
+      document.getElementById('liveHomeName').textContent = home.team?.abbreviation || home.team?.shortDisplayName || 'HOME';
+
+      const awayLogoEl = document.getElementById('liveAwayLogo');
+      const homeLogoEl = document.getElementById('liveHomeLogo');
+      if (awayLogoEl) {
+        awayLogoEl.src = away.team?.logo || '';
+        awayLogoEl.alt = away.team?.displayName || 'Away team';
+        awayLogoEl.style.display = away.team?.logo ? '' : 'none';
+      }
+      if (homeLogoEl) {
+        homeLogoEl.src = home.team?.logo || '';
+        homeLogoEl.alt = home.team?.displayName || 'Home team';
+        homeLogoEl.style.display = home.team?.logo ? '' : 'none';
+      }
+
+      document.getElementById('liveAwayScore').textContent = away.score ?? '0';
+      document.getElementById('liveHomeScore').textContent = home.score ?? '0';
+
+      document.getElementById('liveAwayPoss').classList.toggle('hidden', String(away.id) !== String(possId));
+      document.getElementById('liveHomePoss').classList.toggle('hidden', String(home.id) !== String(possId));
+
+      renderLiveTimeouts('liveAwayTimeouts', away.timeouts ?? sit.awayTimeouts ?? 3);
+      renderLiveTimeouts('liveHomeTimeouts', home.timeouts ?? sit.homeTimeouts ?? 3);
+
+      const switcher = document.getElementById('liveGameSwitcher');
+      if (switcher) {
+        switcher.innerHTML = liveGamesCache.length > 1
+          ? liveGamesCache.map(g => {
+              const c = g.competitions?.[0]?.competitors || [];
+              const a = c.find(x => x.homeAway === 'away')?.team?.abbreviation || 'AWY';
+              const h = c.find(x => x.homeAway === 'home')?.team?.abbreviation || 'HM';
+              const active = String(g.id) === String(event.id);
+              return `<button type="button" onclick="selectLiveGame('${g.id}')" class="px-2 py-0.5 rounded font-mono text-[11px] font-bold ${active ? 'bg-[#1B365D] text-[#FFFDF7]' : 'bg-[#FFFDF7] text-[#1B365D] border border-[#CBB99B]'}">${a}@${h}</button>`;
+            }).join('')
+          : '';
+      }
+
+      const statsEl = document.getElementById('liveStatsRows');
+      if (statsEl) {
+        statsEl.innerHTML = statsRows.length
+          ? statsRows.map(r => `
+              <div class="flex items-center justify-between rounded-lg bg-[#FFFDF7] px-2.5 py-1 border border-[#D6C4A5]">
+                <span class="font-bold tabular-nums text-[#1B365D]">${r.away}</span>
+                <span class="text-[10px] uppercase tracking-wider text-[#6B5B45]">${r.label}</span>
+                <span class="font-bold tabular-nums text-[#1B365D]">${r.home}</span>
+              </div>
+            `).join('')
+          : '<div class="text-[#6B5B45]">Live box score stats unavailable right now.</div>';
+      }
+    }
+
+    async function selectLiveGame(eventId) {
+      activeLiveEventId = eventId;
+      const current = liveGamesCache.find(g => String(g.id) === String(activeLiveEventId));
+      const statsRows = liveStatsExpanded ? await fetchLiveBoxscoreStats(activeLiveEventId) : [];
+      renderLiveBanner(current, statsRows);
+    }
+
+    async function toggleLiveStatsPanel() {
+      liveStatsExpanded = !liveStatsExpanded;
+      const panel = document.getElementById('liveStatsPanel');
+      const btn = document.getElementById('liveStatsToggleBtn');
+      if (panel) panel.classList.toggle('hidden', !liveStatsExpanded);
+      if (btn) btn.setAttribute('aria-expanded', String(liveStatsExpanded));
+      if (liveStatsExpanded && activeLiveEventId) {
+        const current = liveGamesCache.find(g => String(g.id) === String(activeLiveEventId));
+        const statsRows = await fetchLiveBoxscoreStats(activeLiveEventId);
+        renderLiveBanner(current, statsRows);
+      }
+    }
+
+    async function refreshLiveGamesBanner() {
+      try {
+        const res = await fetch(`${ESPN_SCOREBOARD_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return hideLiveBanner();
+        const data = await res.json();
+        const events = data?.events || [];
+        liveGamesCache = events.filter(ev => ev?.status?.type?.state === 'in');
+
+        if (!liveGamesCache.length) {
+          return hideLiveBanner();
+        }
+
+        if (!liveGamesCache.some(g => String(g.id) === String(activeLiveEventId))) {
+          activeLiveEventId = liveGamesCache[0].id;
+        }
+
+        const current = liveGamesCache.find(g => String(g.id) === String(activeLiveEventId)) || liveGamesCache[0];
+        const statsRows = liveStatsExpanded ? await fetchLiveBoxscoreStats(current.id) : [];
+        renderLiveBanner(current, statsRows);
+      } catch {
+        hideLiveBanner();
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       window.addEventListener('error', (event) => {
         renderErrorState('Runtime Error', event.message || 'An unexpected script error occurred.');
@@ -1162,6 +1406,8 @@
       switchTab('matchups');
       renderAll();
       loadSheetPicks(true);
+      refreshLiveGamesBanner();
+      setInterval(refreshLiveGamesBanner, 20000);
       setInterval(() => {
         if (currentTab === 'picks' || currentTab === 'matchups') {
           renderMatchups();
