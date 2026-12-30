@@ -40,20 +40,28 @@
     /* Manila file folder tabs for playoff rounds */
     .folder-tabs {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
       align-items: flex-end;
       gap: 6px;
       padding: 6px 8px 0 8px;
     }
+    .folder-tabs::-webkit-scrollbar {
+      display: none;
+    }
 
     .folder-tab {
       position: relative;
+      flex-shrink: 0;
+      white-space: nowrap;
       background: #E8D5AE;
       color: #1E2A3A;
       border: 2px solid #CBB99B;
       border-bottom: none;
       border-radius: 12px 14px 0 0;
-      padding: 8px 16px 7px 16px;
+      padding: 8px 14px 7px 14px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       font-weight: 800;
@@ -89,6 +97,12 @@
       border-color: #1B365D;
       color: #FFFDF7;
       box-shadow: inset 0 -3px 0 #1F7A7A;
+    }
+
+    .tab-btn.is-active:hover {
+      background-color: #12243F;
+      border-color: #12243F;
+      color: #FFFDF7;
     }
 
     @keyframes spinSlow {
@@ -136,20 +150,20 @@
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <div class="max-w-5xl mx-auto px-4 py-6 space-y-4">
+  <div class="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-3 sm:space-y-4">
     <!-- Header & Sync Controls -->
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-[#FFFDF7] border-2 border-[#CBB99B] rounded-2xl p-4 shadow-[0_4px_0_#1B365D]">
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-[#FFFDF7] border-2 border-[#CBB99B] rounded-2xl p-3.5 sm:p-4">
       <div>
-        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-[#1B365D]">Dogra Party NFL Playoffs 2027</h1>
-        <p class="text-xs font-mono text-[#1F7A7A]">Current Round: Wild Card Weekend</p>
+        <h1 class="text-lg sm:text-2xl font-black tracking-tight text-[#1B365D] leading-tight">Dogra Party NFL Playoffs 2027</h1>
+        <p class="text-xs font-mono text-[#1F7A7A] mt-0.5">Current Round: Wild Card Weekend</p>
       </div>
 
-      <div class="flex flex-col items-start sm:items-end gap-1">
+      <div class="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 sm:gap-1 w-full sm:w-auto">
         <button
           id="syncBtn"
           type="button"
           onclick="loadSheetPicks(true)"
-          class="px-3.5 py-2 rounded-xl border-2 border-[#1B365D] bg-[#EAF4F4] text-[#1B365D] hover:bg-[#D6ECEC] font-mono text-xs font-extrabold transition"
+          class="px-3.5 py-2 rounded-xl border-2 border-[#1B365D] bg-[#EAF4F4] text-[#1B365D] hover:bg-[#D6ECEC] font-mono text-xs font-extrabold transition shrink-0"
         >
           ↻ SYNC
         </button>
@@ -160,19 +174,19 @@
     </header>
 
     <!-- Global Navigation Tabs -->
-    <nav class="grid grid-cols-4 gap-2" aria-label="Main sections">
-      <button type="button" data-tab="matchups" onclick="switchTab('matchups')" class="tab-btn py-2.5 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-xs font-black transition">GAMES</button>
-      <button type="button" data-tab="standings" onclick="switchTab('standings')" class="tab-btn py-2.5 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-xs font-black transition">RANK</button>
-      <button type="button" data-tab="picks" onclick="switchTab('picks')" class="tab-btn py-2.5 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-xs font-black transition">PICKS</button>
-      <button type="button" data-tab="grid" onclick="switchTab('grid')" class="tab-btn py-2.5 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-xs font-black transition">GRID</button>
+    <nav class="grid grid-cols-4 gap-1.5 sm:gap-2" aria-label="Main sections">
+      <button type="button" data-tab="matchups" onclick="switchTab('matchups')" class="tab-btn py-2.5 px-1 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-[11px] sm:text-xs font-black transition">GAMES</button>
+      <button type="button" data-tab="standings" onclick="switchTab('standings')" class="tab-btn py-2.5 px-1 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-[11px] sm:text-xs font-black transition">RANK</button>
+      <button type="button" data-tab="picks" onclick="switchTab('picks')" class="tab-btn py-2.5 px-1 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-[11px] sm:text-xs font-black transition">PICKS</button>
+      <button type="button" data-tab="grid" onclick="switchTab('grid')" class="tab-btn py-2.5 px-1 rounded-xl border-2 border-[#CBB99B] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D] hover:bg-[#FAF4E8] font-mono text-[11px] sm:text-xs font-black transition">GRID</button>
     </nav>
 
     <!-- Manila File Folder Round Switcher (Directly below global nav) -->
-    <div class="pt-2">
+    <div class="pt-1 sm:pt-2">
       <div id="roundSwitcher" class="folder-tabs" role="tablist" aria-label="Playoff rounds"></div>
 
       <!-- Main Panel Connected to Active Folder Tab -->
-      <main class="bg-[#FFFDF7] border-2 border-[#CBB99B] rounded-b-2xl rounded-tr-2xl p-4 sm:p-5 space-y-4">
+      <main class="bg-[#FFFDF7] border-2 border-[#CBB99B] rounded-b-2xl rounded-tr-2xl p-3 sm:p-5 space-y-4">
         <div id="errorState" class="hidden rounded-xl border-2 border-vermilion bg-[#FDF1EC] px-4 py-3 text-xs font-mono text-[#7C2D12] flex items-start justify-between gap-3" role="alert" aria-live="assertive">
           <div class="flex items-start gap-2.5 min-w-0">
             <svg class="w-4 h-4 shrink-0 mt-0.5 text-vermilion" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -192,9 +206,9 @@
         <div id="toastBanner" class="hidden rounded-xl border-2 border-[#CBB99B] bg-[#F7EFE0] px-4 py-2.5 text-xs font-mono font-bold"></div>
       <!-- GAMES TAB -->
       <section id="tab-matchups" class="space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <h2 id="roundHeading" class="text-base font-black uppercase tracking-wide text-[#1B365D]">Matchups</h2>
-          <span id="lockBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-full border border-[#C58B2A] bg-[#FDF6E7] text-[#8A5A10]"></span>
+          <span id="lockBadge" class="self-start sm:self-auto text-[11px] font-mono px-2.5 py-1 rounded-full border border-[#C58B2A] bg-[#FDF6E7] text-[#8A5A10]"></span>
         </div>
         <div id="matchupsList" class="grid grid-cols-1 gap-3"></div>
       </section>
@@ -202,22 +216,23 @@
       <!-- RANK TAB -->
       <section id="tab-standings" class="hidden space-y-3">
         <h2 class="text-base font-black uppercase tracking-wide text-[#1B365D]">Standings</h2>
-        <div id="standingsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="standingsList" class="grid grid-cols-1 gap-2.5"></div>
       </section>
 
       <!-- PICKS TAB -->
       <section id="tab-picks" class="hidden space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
           <h2 class="text-base font-black uppercase tracking-wide text-[#1B365D]">Submit Picks</h2>
           <span id="picksLockNote" class="text-xs font-mono text-[#1F7A7A]"></span>
         </div>
-        <div id="picksClosedBanner" class="hidden rounded-xl border-2 border-vermilion bg-[#FDF1EC] p-4 text-sm font-semibold text-[#7C2D12]"></div>
-        <form id="picksForm" novalidate onsubmit="submitPicks(event)" class="bg-[#FAF4E8] border-2 border-[#D6C4A5] rounded-2xl p-4 space-y-4">
+        <div id="picksClosedBanner" class="hidden rounded-2xl border-2 border-[#C58B2A] bg-[#FAF4E8] p-6 text-center"></div>
+        <form id="picksForm" novalidate onsubmit="submitPicks(event)" class="bg-[#FAF4E8] border-2 border-[#D6C4A5] rounded-2xl p-3 sm:p-4 space-y-4">
           <div>
             <label for="playerName" class="block text-xs font-mono font-bold uppercase mb-1 text-[#1B365D]">Your Name</label>
             <input
               id="playerName"
               type="text"
+              placeholder="Enter your name"
               oninput="clearNameError()"
               class="w-full rounded-xl border-2 border-[#CBB99B] px-3 py-2 text-sm bg-[#FFFDF7] text-[#1E2A3A] placeholder:text-[#8E7D65] focus:outline-none focus:border-[#1B365D]"
             />
@@ -230,11 +245,28 @@
           </div>
           <div id="picksGamesContainer" class="grid grid-cols-1 gap-3"></div>
           <div class="flex justify-end">
-            <button type="submit" class="w-full sm:w-auto py-2.5 px-6 rounded-xl border-2 border-[#1B365D] bg-[#1B365D] text-[#FFFDF7] font-mono text-xs font-black tracking-wide hover:bg-[#142947] transition">
+            <button id="submitPicksBtn" type="submit" class="w-full sm:w-auto py-2.5 px-6 rounded-xl border-2 border-[#1B365D] bg-[#1B365D] text-[#FFFDF7] font-mono text-xs font-black tracking-wide hover:bg-[#142947] transition disabled:opacity-50 disabled:cursor-not-allowed">
               SUBMIT PICKS
             </button>
           </div>
         </form>
+        <div id="picksConfirmationView" class="hidden bg-[#FAF4E8] border-2 border-[#1F7A7A] rounded-2xl p-6 text-center space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-full bg-[#DCFCE7] border-2 border-[#16A34A] text-[#15803D] flex items-center justify-center" aria-hidden="true">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-black text-[#1B365D]">Picks Submitted!</h3>
+            <p id="confirmationSummary" class="text-xs font-mono text-[#1F7A7A]"></p>
+          </div>
+          <div id="confirmationPicksList" class="max-w-md mx-auto text-left bg-[#FFFDF7] border-2 border-[#D6C4A5] rounded-xl p-3 space-y-1.5 font-mono text-xs text-[#1E2A3A]"></div>
+          <div class="pt-1">
+            <button type="button" onclick="returnToHomeFromConfirmation()" class="w-full sm:w-auto py-2.5 px-6 rounded-xl border-2 border-[#1B365D] bg-[#1B365D] text-[#FFFDF7] font-mono text-xs font-black tracking-wide hover:bg-[#142947] transition">
+              BACK TO HOME
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- GRID TAB -->
@@ -253,7 +285,9 @@
 
   <script>
     // Optional Google Sheet CSV export URL (leave blank for local preview mode)
-    const SHEET_CSV_URL = '';
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1TLbL5y4YcYKdUl5JNSevOqtqB2cyUgR0ki7ScclUkdQ/export?format=csv&gid=0';
+    // Optional Google Apps Script Web App URL to write submitted picks to the sheet
+    const SUBMIT_PICKS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzVpLbaLLL61_UYrfXv9Vty_8XEuEKi-XAY0BFY7XE7UEcFn_aS1MyTT_59kfZyTGdj/exec';
     const PICK_LOCK_HOURS_BEFORE_KICKOFF = 3;
 
     const ROUNDS = [
@@ -263,14 +297,14 @@
       { id: 'sb', short: 'SB', label: 'Super Bowl' },
     ];
 
-    // Pre-populated TBD placeholder schedule; swap in teams/kickoffs as announced
+    // Pre-populated Wild Card Weekend schedule; picks and winners start empty until submitted/synced
     const games = [
-      { id: 'wc-1', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-16T16:30:00-05:00', timeLabel: 'Jan 16 · 4:30 PM', winner: null },
-      { id: 'wc-2', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-16T20:00:00-05:00', timeLabel: 'Jan 16 · 8:00 PM', winner: null },
-      { id: 'wc-3', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-17T13:00:00-05:00', timeLabel: 'Jan 17 · 1:00 PM', winner: null },
-      { id: 'wc-4', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-17T16:30:00-05:00', timeLabel: 'Jan 17 · 4:30 PM', winner: null },
-      { id: 'wc-5', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-17T20:15:00-05:00', timeLabel: 'Jan 17 · 8:15 PM', winner: null },
-      { id: 'wc-6', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-18T20:15:00-05:00', timeLabel: 'Jan 18 · 8:15 PM', winner: null },
+      { id: 'wc-1', round: 'wc', away: 'Houston Texans', awayRecord: '11-6', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/hou.png', home: 'Baltimore Ravens', homeRecord: '12-5', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/bal.png', kickoff: '2026-12-30T18:00:00-05:00', timeLabel: 'Dec 30 · 6:00 PM', winner: null },
+      { id: 'wc-2', round: 'wc', away: 'Green Bay Packers', awayRecord: '10-7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/gb.png', home: 'Philadelphia Eagles', homeRecord: '13-4', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/phi.png', kickoff: '2027-01-16T20:00:00-05:00', timeLabel: 'Jan 16 · 8:00 PM', winner: null },
+      { id: 'wc-3', round: 'wc', away: 'Denver Broncos', awayRecord: '10-7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/den.png', home: 'Buffalo Bills', homeRecord: '13-4', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/buf.png', kickoff: '2027-01-17T13:00:00-05:00', timeLabel: 'Jan 17 · 1:00 PM', winner: null },
+      { id: 'wc-4', round: 'wc', away: 'Minnesota Vikings', awayRecord: '12-5', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/min.png', home: 'Los Angeles Rams', homeRecord: '11-6', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/lar.png', kickoff: '2027-01-17T16:30:00-05:00', timeLabel: 'Jan 17 · 4:30 PM', winner: null },
+      { id: 'wc-5', round: 'wc', away: 'Los Angeles Chargers', awayRecord: '11-6', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/lac.png', home: 'Pittsburgh Steelers', homeRecord: '11-6', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/pit.png', kickoff: '2027-01-17T20:15:00-05:00', timeLabel: 'Jan 17 · 8:15 PM', winner: null },
+      { id: 'wc-6', round: 'wc', away: 'Tampa Bay Buccaneers', awayRecord: '10-7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/tb.png', home: 'Detroit Lions', homeRecord: '14-3', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/det.png', kickoff: '2027-01-18T20:15:00-05:00', timeLabel: 'Jan 18 · 8:15 PM', winner: null },
 
       { id: 'div-1', round: 'div', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-23T16:30:00-05:00', timeLabel: 'Jan 23 · 4:30 PM', winner: null },
       { id: 'div-2', round: 'div', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-23T20:15:00-05:00', timeLabel: 'Jan 23 · 8:15 PM', winner: null },
@@ -378,6 +412,12 @@
 
     function setSyncStatus(syncing, text = '') {
       const el = document.getElementById('syncStatus');
+      const btn = document.getElementById('syncBtn');
+      if (btn) {
+        btn.disabled = Boolean(syncing);
+        btn.classList.toggle('opacity-50', Boolean(syncing));
+        btn.classList.toggle('cursor-not-allowed', Boolean(syncing));
+      }
       if (!el) return;
       if (syncing) {
         el.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Syncing…</span>`;
@@ -386,6 +426,7 @@
       }
     }
 
+    // In setSyncStatus / error helpers section: restore error banner controls
     function renderErrorState(title, detail, retryFn = null) {
       const box = document.getElementById('errorState');
       if (!box) return;
@@ -411,6 +452,19 @@
       }
     }
 
+    function updateSyncButtonState() {
+      const btn = document.getElementById('syncBtn');
+      if (!btn) return;
+      const lockInfo = getRoundLockInfo(currentRound);
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      btn.classList.add('hover:bg-[#D6ECEC]');
+      if (!lockInfo.locked) {
+        const unlockStr = lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        setSyncStatus(false, `Unlocks ${unlockStr}`);
+      }
+    }
+
     let toastTimer = null;
     function showToast(message, isError = false) {
       const el = document.getElementById('toastBanner');
@@ -427,6 +481,9 @@
     }
 
     function switchTab(tabId) {
+      if (currentTab === 'picks' && tabId !== 'picks') {
+        resetPicksForm();
+      }
       currentTab = tabId;
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.toggle('is-active', btn.dataset.tab === tabId);
@@ -442,6 +499,24 @@
       } else if (tabId === 'matchups') {
         renderMatchups();
       }
+      loadSheetPicks(false);
+    }
+
+    function resetPicksForm() {
+      selectedPicks = {};
+      missingGameIds.clear();
+      clearNameError();
+      const nameInput = document.getElementById('playerName');
+      if (nameInput) nameInput.value = '';
+      const submitBtn = document.getElementById('submitPicksBtn');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'SUBMIT PICKS';
+      }
+      const confirmationView = document.getElementById('picksConfirmationView');
+      if (confirmationView) confirmationView.classList.add('hidden');
+      const form = document.getElementById('picksForm');
+      if (form) form.classList.remove('hidden');
     }
 
     function switchRound(roundId) {
@@ -498,7 +573,19 @@
       if (lockInfo.locked) {
         if (note) note.textContent = 'Picks closed';
         if (closedBanner) {
-          closedBanner.textContent = `Picks for this round locked at ${lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.`;
+          const lockStr = lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+          closedBanner.innerHTML = `
+            <div class="flex flex-col items-center justify-center gap-2.5">
+              <div class="w-12 h-12 rounded-full border-2 border-[#C58B2A] text-[#C58B2A] flex items-center justify-center" aria-hidden="true">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                </svg>
+              </div>
+              <div class="text-base font-black text-[#1B365D]">Submission form closed</div>
+              <div class="text-xs font-mono text-[#1F7A7A]">Picks for this round locked at ${lockStr}.</div>
+            </div>
+          `;
           closedBanner.classList.remove('hidden');
         }
         if (form) form.classList.add('hidden');
@@ -510,6 +597,8 @@
       }
       if (closedBanner) closedBanner.classList.add('hidden');
       if (form) form.classList.remove('hidden');
+      const confirmationView = document.getElementById('picksConfirmationView');
+      if (confirmationView) confirmationView.classList.add('hidden');
 
       const roundGames = games.filter(g => g.round === currentRound);
       container.innerHTML = roundGames.map(g => {
@@ -517,6 +606,7 @@
         const isMissing = missingGameIds.has(g.id);
         const renderOption = (side) => {
           const isSelected = current === `${side}:${g.id}`;
+          const record = g[`${side}Record`] || '0-0';
           return `
             <button
               type="button"
@@ -528,7 +618,10 @@
               }"
             >
               ${teamLogoHtml(g[`${side}Logo`], g[side])}
-              <span class="font-bold text-xs truncate">${g[side]}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-xs truncate">${g[side]}</div>
+                <div class="font-mono text-[10px] ${isSelected ? 'text-[#D6ECEC]' : 'text-[#1F7A7A]'}">${record}</div>
+              </div>
             </button>
           `;
         };
@@ -540,7 +633,7 @@
                 : 'border-[#D6C4A5] bg-[#FFFDF7]'
             }">
               <div class="text-[10px] font-mono font-bold uppercase text-[#1F7A7A]">${g.timeLabel}</div>
-              <div class="flex gap-2">
+              <div class="flex flex-col sm:flex-row gap-2">
                 ${renderOption('away')}
                 ${renderOption('home')}
               </div>
@@ -589,16 +682,91 @@
 
       if (hasError) return;
 
-      const existing = players.find(p => p.name.toLowerCase() === playerName.toLowerCase());
-      if (existing) {
-        existing.picks = { ...existing.picks, ...selectedPicks };
-      } else {
-        players.push({ name: playerName, picks: { ...selectedPicks } });
-      }
       clearErrorState();
-      showToast(`Picks saved for ${playerName}!`);
-      renderMatchups();
-      renderStandingsAndGrid();
+
+      if (!SUBMIT_PICKS_WEBHOOK_URL) {
+        renderErrorState('Missing Webhook URL', 'Set SUBMIT_PICKS_WEBHOOK_URL to your Google Apps Script Web App URL so picks are saved to your sheet.');
+        return;
+      }
+
+      const picksByGame = {};
+      roundGames.forEach(g => {
+        const raw = selectedPicks[g.id] || '';
+        const side = raw.split(':')[0];
+        const gameKey = `${g.away}@${g.home}`;
+        picksByGame[gameKey] = side === 'away' ? g.away : side === 'home' ? g.home : '';
+      });
+
+      setSyncStatus(true);
+      const submitBtn = document.getElementById('submitPicksBtn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'SUBMITTING…';
+      }
+
+      // Show confirmation right away so the user isn't blocked by network latency
+      showPicksConfirmation(playerName, roundGames);
+
+      fetch(SUBMIT_PICKS_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: playerName,
+          round: currentRound,
+          picksByGame,
+          submittedAt: new Date().toISOString(),
+        }),
+      })
+        .then(() => {
+          setSyncStatus(false, 'Submitted');
+          setTimeout(() => {
+            loadSheetPicks(false);
+          }, 1200);
+        })
+        .catch(() => {
+          setSyncStatus(false, 'Submit failed');
+          renderErrorState('Sheet Write Failed', 'Could not reach the Google Apps Script webhook. Your picks were not saved.');
+        });
+    }
+
+    // Build and display the post-submission confirmation card with green checkmark
+    function showPicksConfirmation(playerName, roundGames) {
+      const form = document.getElementById('picksForm');
+      const confirmationView = document.getElementById('picksConfirmationView');
+      const summaryEl = document.getElementById('confirmationSummary');
+      const listEl = document.getElementById('confirmationPicksList');
+
+      if (summaryEl) {
+        const lockInfo = getRoundLockInfo(currentRound);
+        const unlockStr = lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        summaryEl.textContent = `Picks will not be updated on the site until ${unlockStr}`;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = roundGames.map(g => {
+          const raw = selectedPicks[g.id] || '';
+          const side = raw.split(':')[0];
+          const pickedTeam = side === 'away' ? g.away : side === 'home' ? g.home : '—';
+          return `
+            <div class="flex items-center justify-between gap-2 py-1 border-b last:border-b-0 border-[#EFE4D0]">
+              <span class="text-[#6B5B45] truncate">${g.timeLabel}</span>
+              <span class="font-bold text-[#1B365D] truncate">${pickedTeam}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (form) form.classList.add('hidden');
+      if (confirmationView) confirmationView.classList.remove('hidden');
+    }
+
+    function returnToHomeFromConfirmation() {
+      const form = document.getElementById('picksForm');
+      const confirmationView = document.getElementById('picksConfirmationView');
+      if (confirmationView) confirmationView.classList.add('hidden');
+      if (form) form.classList.remove('hidden');
+      switchTab('matchups');
     }
 
     function renderMatchups() {
@@ -696,130 +864,239 @@
       if (players.length === 0) {
         container.innerHTML = `<div class="col-span-full bg-[#FAF4E8] border-2 border-[#E3D5BC] rounded-xl py-4 px-4 font-mono text-xs text-[#7C6248]">No picks synced yet.</div>`;
       } else {
-        container.innerHTML = players.map((p, idx) => `
-          <article class="bg-[#FAF4E8] border-2 border-[#E3D5BC] rounded-xl px-4 py-3 flex items-center justify-between gap-3 font-mono text-xs text-[#1E2A3A]">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="w-7 h-7 rounded-lg border border-[#C58B2A] bg-[#FDF6E7] text-[#1B365D] font-black flex items-center justify-center shrink-0">#${idx + 1}</span>
-              <span class="font-bold text-sm text-[#1E2A3A] truncate">${p.name}</span>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-[10px] uppercase text-[#1F7A7A] font-bold">Correct</div>
-              <div class="text-sm font-black text-[#1B365D]">0</div>
-            </div>
-          </article>
-        `).join('');
+        const totalGames = roundGames.length;
+        // Compute each player's round score and sort highest-to-lowest
+        const rankedPlayers = players
+          .map(p => {
+            const correct = roundGames.reduce((sum, g) => {
+              if (!g.winner) return sum;
+              return sum + (p.picks && p.picks[g.id] === `${g.winner}:${g.id}` ? 1 : 0);
+            }, 0);
+            return { player: p, correct };
+          })
+          .sort((a, b) => {
+            if (b.correct !== a.correct) return b.correct - a.correct;
+            return a.player.name.localeCompare(b.player.name);
+          });
+
+        container.innerHTML = rankedPlayers.map(({ player: p, correct }, idx) => {
+          return `
+            <article class="w-full bg-[#FAF4E8] border-2 border-[#E3D5BC] rounded-xl px-4 py-3 flex items-center justify-between gap-3 font-mono text-xs text-[#1E2A3A]">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-7 h-7 rounded-lg border border-[#C58B2A] bg-[#FDF6E7] text-[#1B365D] font-black flex items-center justify-center shrink-0">#${idx + 1}</span>
+                <span class="font-bold text-sm text-[#1E2A3A] truncate">${p.name}</span>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[10px] uppercase text-[#1F7A7A] font-bold">Correct</div>
+                <div class="text-sm font-black text-[#1B365D]">${correct}/${totalGames}</div>
+              </div>
+            </article>
+          `;
+        }).join('');
       }
 
-      document.getElementById('gridHead').innerHTML = `
+      const headHtml = `
         <tr>
-          <th class="py-2 px-3">Player</th>
-          ${roundGames.map(g => `<th class="py-2 px-3">${g.id.toUpperCase()}</th>`).join('')}
+          <th class="py-2.5 px-3 border-r border-[#CBB99B] sticky left-0 bg-[#E8F1F1]">Player</th>
+          ${roundGames.map(g => `<th class="py-2.5 px-3 whitespace-nowrap">${g.away} @ ${g.home}</th>`).join('')}
         </tr>
       `;
-      document.getElementById('gridBody').innerHTML = players.length === 0
-        ? `<tr><td colspan="${roundGames.length + 1}" class="py-4 px-3 text-[#6B5B45]">No picks to display.</td></tr>`
-        : players.map(p => `
-            <tr class="border-t border-[#E8DCC6]">
-              <td class="py-2 px-3 font-bold text-[#1B365D]">${p.name}</td>
-              ${roundGames.map(g => `<td class="py-2 px-3">${(p.picks[g.id] || '—').split(':')[0].toUpperCase()}</td>`).join('')}
-            </tr>
-          `).join('');
+      document.getElementById('gridHead').innerHTML = headHtml;
+
+      if (players.length === 0) {
+        document.getElementById('gridBody').innerHTML = `<tr><td colspan="${roundGames.length + 1}" class="py-4 px-3 text-[#6B5B45]">No picks synced yet.</td></tr>`;
+      } else {
+        document.getElementById('gridBody').innerHTML = players.map(p => `
+          <tr class="border-t border-[#E3D5BC]">
+            <td class="py-2.5 px-3 font-bold border-r border-[#E3D5BC] sticky left-0 bg-[#FFFDF7] whitespace-nowrap">${p.name}</td>
+            ${roundGames.map(g => {
+              const raw = (p.picks && p.picks[g.id]) || '';
+              const side = raw.split(':')[0];
+              const label = side === 'away' ? g.away : side === 'home' ? g.home : '—';
+              const isCorrect = g.winner && side === g.winner;
+              return `<td class="py-2.5 px-3 whitespace-nowrap ${isCorrect ? 'bg-[#EAF4F4] text-[#1F7A7A] font-bold' : ''}">${label}</td>`;
+            }).join('')}
+          </tr>
+        `).join('');
+      }
     }
 
-    async function loadSheetPicks(force = false) {
-      if (isSyncing && !force) return;
+    function parseCsvRows(text) {
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
 
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cur += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(cur.trim());
+          cur = '';
+        } else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cur.trim());
+          if (row.some(cell => cell !== '')) rows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur.trim());
+        if (row.some(cell => cell !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    function normalizeSide(val, game) {
+      const v = String(val || '').trim().toLowerCase();
+      if (!v) return null;
+      if (v === 'away' || v === 'a') return 'away';
+      if (v === 'home' || v === 'h') return 'home';
+      if (game.away && v === game.away.toLowerCase()) return 'away';
+      if (game.home && v === game.home.toLowerCase()) return 'home';
+      return null;
+    }
+
+    async function loadSheetPicks(manual = false) {
       const lockInfo = getRoundLockInfo(currentRound);
-      if (!lockInfo.locked) {
-        const unlockStr = lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-        setSyncStatus(false, `Locked until ${unlockStr}`);
-        renderStandingsAndGrid();
+      updateSyncButtonState();
+
+      if (!lockInfo.locked && !manual) {
         return;
       }
 
+      if (!SHEET_CSV_URL && !SUBMIT_PICKS_WEBHOOK_URL) {
+        setSyncStatus(false, 'Local preview mode');
+        return;
+      }
+
+      if (isSyncing) return;
       isSyncing = true;
       setSyncStatus(true);
 
       try {
-        if (!SHEET_CSV_URL) {
-          const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          setSyncStatus(false, `Last Sync: ${nowStr}`);
+        let csvText = '';
+        let loadedFromWebhook = false;
+
+        if (SHEET_CSV_URL) {
+          try {
+            const sep = SHEET_CSV_URL.includes('?') ? '&' : '?';
+            const res = await fetch(`${SHEET_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            csvText = await res.text();
+          } catch (csvErr) {
+            if (!SUBMIT_PICKS_WEBHOOK_URL) throw csvErr;
+            // Fallback for file:// or strict CORS on /export?format=csv
+            const sep = SUBMIT_PICKS_WEBHOOK_URL.includes('?') ? '&' : '?';
+            const fallbackRes = await fetch(`${SUBMIT_PICKS_WEBHOOK_URL}${sep}action=csv&t=${Date.now()}`, { cache: 'no-store' });
+            if (!fallbackRes.ok) throw csvErr;
+            const contentType = fallbackRes.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+              const payload = await fallbackRes.json();
+              if (Array.isArray(payload.rows)) {
+                csvText = payload.rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+              } else if (typeof payload.csv === 'string') {
+                csvText = payload.csv;
+              } else {
+                throw csvErr;
+              }
+            } else {
+              csvText = await fallbackRes.text();
+            }
+            loadedFromWebhook = true;
+          }
+        } else {
+          const sep = SUBMIT_PICKS_WEBHOOK_URL.includes('?') ? '&' : '?';
+          const res = await fetch(`${SUBMIT_PICKS_WEBHOOK_URL}${sep}action=csv&t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          csvText = await res.text();
+          loadedFromWebhook = true;
+        }
+
+        const rows = parseCsvRows(csvText);
+
+        if (rows.length < 2) {
+          consecutiveEmptySyncs++;
+          if (consecutiveEmptySyncs >= 2) {
+            renderErrorState('Empty Sheet', 'No player rows were returned from the CSV.', () => loadSheetPicks(true));
+          }
+          setSyncStatus(false, 'No rows');
           return;
         }
 
-        const sep = SHEET_CSV_URL.includes('?') ? '&' : '?';
-        const res = await fetch(`${SHEET_CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        if (!text || text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
-          throw new Error('Sheet returned HTML instead of CSV. Check sharing & publish settings.');
-        }
-        const lines = text.trim().split(/\r?\n/).filter(Boolean);
+        consecutiveEmptySyncs = 0;
+        const headers = rows[0].map(h => h.trim().toLowerCase());
+        const nameIdx = headers.indexOf('name') !== -1 ? headers.indexOf('name') : 1;
+        const roundGames = games.filter(g => g.round === currentRound);
+        const parsedPlayers = [];
 
-        if (lines.length < 2) {
-          consecutiveEmptySyncs += 1;
-          if (consecutiveEmptySyncs >= 2) {
-            players = [];
-            renderStandingsAndGrid();
-          }
-          renderErrorState(
-            'Empty Sheet',
-            'No player rows found in the synced CSV. Keeping previous picks until confirmed empty.',
-            () => loadSheetPicks(true)
-          );
-        } else {
-          consecutiveEmptySyncs = 0;
-          const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-          const parsedPlayers = [];
-          lines.slice(1).forEach(line => {
-            const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-            const rowName = (cols[0] || '').trim();
-            if (!rowName) return;
+        games.forEach(g => {
+          g.winner = null;
+        });
 
-            if (rowName.toUpperCase() === 'WINNER' || rowName.toUpperCase() === 'WINNERS') {
-              headers.forEach((header, idx) => {
-                const val = (cols[idx] || '').trim();
-                if (!val || idx === 0) return;
-                const game = games.find(g => g.id.toLowerCase() === header.toLowerCase());
-                if (!game) return;
-                if (val.toLowerCase() === 'away' || val.toLowerCase() === game.away.toLowerCase()) {
-                  game.winner = 'away';
-                } else if (val.toLowerCase() === 'home' || val.toLowerCase() === game.home.toLowerCase()) {
-                  game.winner = 'home';
-                }
-              });
-              return;
-            }
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const label = (r[nameIdx] !== undefined ? r[nameIdx] : r[0] || '').trim();
+          if (!label) continue;
 
-            const picks = {};
-            headers.forEach((header, idx) => {
-              if (idx === 0) return;
-              const game = games.find(g => g.id.toLowerCase() === header.toLowerCase());
-              const val = (cols[idx] || '').trim();
-              if (game && val) {
-                if (val.toLowerCase() === 'away' || val.toLowerCase() === game.away.toLowerCase()) {
-                  picks[game.id] = `away:${game.id}`;
-                } else if (val.toLowerCase() === 'home' || val.toLowerCase() === game.home.toLowerCase()) {
-                  picks[game.id] = `home:${game.id}`;
-                }
+          if (label.toUpperCase() === 'WINNER' || label.toUpperCase() === 'WINNERS') {
+            games.forEach(g => {
+              const matchupKey = `${g.away}@${g.home}`.toLowerCase();
+              const colIdx = headers.indexOf(matchupKey) !== -1 ? headers.indexOf(matchupKey) : headers.indexOf(g.id.toLowerCase());
+              if (colIdx > 0 && r[colIdx] !== undefined) {
+                const side = normalizeSide(r[colIdx], g);
+                if (side) g.winner = side;
               }
             });
-            parsedPlayers.push({ name: rowName, picks });
+            continue;
+          }
+
+          const picks = {};
+          let hasAllRoundPicks = true;
+          roundGames.forEach(g => {
+            const matchupKey = `${g.away}@${g.home}`.toLowerCase();
+            const colIdx = headers.indexOf(matchupKey) !== -1 ? headers.indexOf(matchupKey) : headers.indexOf(g.id.toLowerCase());
+            const side = colIdx > 0 && r[colIdx] !== undefined ? normalizeSide(r[colIdx], g) : null;
+            if (!side) {
+              hasAllRoundPicks = false;
+            } else {
+              picks[g.id] = `${side}:${g.id}`;
+            }
           });
-          players = parsedPlayers;
-          clearErrorState();
-          renderMatchups();
-          renderStandingsAndGrid();
+
+          // Discard rows missing a player name or any game pick in the current round
+          if (!hasAllRoundPicks) continue;
+
+          parsedPlayers.push({ name: label, picks });
         }
 
-        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setSyncStatus(false, `Last Sync: ${nowStr}`);
+        players = parsedPlayers;
+        clearErrorState();
+        const suffix = loadedFromWebhook ? ' (via script)' : '';
+        setSyncStatus(false, `Synced ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${suffix}`);
+        renderMatchups();
+        renderStandingsAndGrid();
       } catch (err) {
-        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setSyncStatus(false, `Last Sync: ${nowStr}`);
-        const message = err && err.message ? err.message : 'Unable to reach Google Sheets.';
-        renderErrorState('Sync Failed', message, () => loadSheetPicks(true));
-        showToast(`Sync failed: ${message}`, true);
+        const isFileProtocol = window.location.protocol === 'file:';
+        const hint = isFileProtocol
+          ? 'Opened via file:// — browsers often block CSV fetch here. Serve over http://localhost or add doGet() to your Apps Script.'
+          : (err.message || 'Could not load Google Sheet CSV.');
+        renderErrorState('Sync Failed', hint, () => loadSheetPicks(true));
+        setSyncStatus(false, 'Sync error');
       } finally {
         isSyncing = false;
       }
@@ -829,7 +1106,7 @@
       renderRoundSwitcher();
       renderMatchups();
       renderPicksForm();
-      renderStandingsAndGrid();
+      updateSyncButtonState();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -847,6 +1124,10 @@
         if (currentTab === 'picks' || currentTab === 'matchups') {
           renderMatchups();
           renderPicksForm();
+          updateSyncButtonState();
+          if (getRoundLockInfo(currentRound).locked) {
+            loadSheetPicks(false);
+          }
         }
       }, 60000);
     });
