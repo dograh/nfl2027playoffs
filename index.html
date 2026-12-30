@@ -96,7 +96,21 @@
       background-color: #1B365D;
       border-color: #1B365D;
       color: #FFFDF7;
-      box-shadow: inset 0 -3px 0 #1F7A7A;
+      box-shadow: 0 4px 0 #1F7A7A;
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.is-active:hover {
+      background-color: #12243F;
+      border-color: #12243F;
+      color: #FFFDF7;
+      box-shadow: 0 4px 0 #1F7A7A;
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.is-active:active {
+      box-shadow: 0 1px 0 #1F7A7A;
+      transform: translateY(1px);
     }
 
     .tab-btn.is-active:hover {
@@ -299,7 +313,7 @@
 
     // Pre-populated Wild Card Weekend schedule; picks and winners start empty until submitted/synced
     const games = [
-      { id: 'wc-1', round: 'wc', away: 'Houston Texans', awayRecord: '11-6', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/hou.png', home: 'Baltimore Ravens', homeRecord: '12-5', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/bal.png', kickoff: '2026-12-30T18:00:00-05:00', timeLabel: 'Dec 30 · 6:00 PM', winner: null },
+      { id: 'wc-1', round: 'wc', away: 'Houston Texans', awayRecord: '11-6', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/hou.png', home: 'Baltimore Ravens', homeRecord: '12-5', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/bal.png', kickoff: '2026-12-30T19:30:00-05:00', timeLabel: 'Dec 30 · 7:30 PM', winner: null },
       { id: 'wc-2', round: 'wc', away: 'Green Bay Packers', awayRecord: '10-7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/gb.png', home: 'Philadelphia Eagles', homeRecord: '13-4', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/phi.png', kickoff: '2027-01-16T20:00:00-05:00', timeLabel: 'Jan 16 · 8:00 PM', winner: null },
       { id: 'wc-3', round: 'wc', away: 'Denver Broncos', awayRecord: '10-7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/den.png', home: 'Buffalo Bills', homeRecord: '13-4', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/buf.png', kickoff: '2027-01-17T13:00:00-05:00', timeLabel: 'Jan 17 · 1:00 PM', winner: null },
       { id: 'wc-4', round: 'wc', away: 'Minnesota Vikings', awayRecord: '12-5', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/min.png', home: 'Los Angeles Rams', homeRecord: '11-6', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/lar.png', kickoff: '2027-01-17T16:30:00-05:00', timeLabel: 'Jan 17 · 4:30 PM', winner: null },
@@ -610,18 +624,34 @@
           return `
             <button
               type="button"
+              role="checkbox"
+              aria-checked="${isSelected}"
               onclick="selectPick('${g.id}', '${side}')"
-              class="flex-1 flex items-center gap-2 rounded-lg border-2 px-3 py-2 text-left transition ${
+              class="flex-1 flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2 text-left transition ${
                 isSelected
                   ? 'border-[#1B365D] bg-[#1B365D] text-[#FFFDF7]'
                   : 'border-[#E3D5BC] bg-[#FFFDF7] text-[#1E2A3A] hover:border-[#1B365D]'
               }"
             >
-              ${teamLogoHtml(g[`${side}Logo`], g[side])}
-              <div class="min-w-0">
-                <div class="font-bold text-xs truncate">${g[side]}</div>
-                <div class="font-mono text-[10px] ${isSelected ? 'text-[#D6ECEC]' : 'text-[#1F7A7A]'}">${record}</div>
+              <div class="flex items-center gap-2 min-w-0">
+                ${teamLogoHtml(g[`${side}Logo`], g[side])}
+                <div class="min-w-0">
+                  <div class="font-bold text-xs truncate">${g[side]}</div>
+                  <div class="font-mono text-[10px] ${isSelected ? 'text-[#D6ECEC]' : 'text-[#1F7A7A]'}">${record}</div>
+                </div>
               </div>
+              <span
+                aria-hidden="true"
+                class="w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition ${
+                  isSelected
+                    ? 'border-[#FFFDF7] bg-[#1F7A7A] text-[#FFFDF7]'
+                    : 'border-[#B8A586] bg-[#FFFDF7] text-transparent'
+                }"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
             </button>
           `;
         };
@@ -880,15 +910,27 @@
           });
 
         container.innerHTML = rankedPlayers.map(({ player: p, correct }, idx) => {
+          const isLeader = idx === 0;
           return `
-            <article class="w-full bg-[#FAF4E8] border-2 border-[#E3D5BC] rounded-xl px-4 py-3 flex items-center justify-between gap-3 font-mono text-xs text-[#1E2A3A]">
+            <article class="w-full rounded-xl font-mono text-xs text-[#1E2A3A] flex items-center justify-between gap-3 ${
+              isLeader
+                ? 'bg-[#FDF6E7] border-2 border-[#C58B2A] px-5 py-4 ring-2 ring-[#C58B2A]/25'
+                : 'bg-[#FAF4E8] border-2 border-[#E3D5BC] px-4 py-3'
+            }">
               <div class="flex items-center gap-3 min-w-0">
-                <span class="w-7 h-7 rounded-lg border border-[#C58B2A] bg-[#FDF6E7] text-[#1B365D] font-black flex items-center justify-center shrink-0">#${idx + 1}</span>
-                <span class="font-bold text-sm text-[#1E2A3A] truncate">${p.name}</span>
+                <span class="rounded-lg border font-black flex items-center justify-center shrink-0 ${
+                  isLeader
+                    ? 'w-9 h-9 text-sm border-[#C58B2A] bg-[#C58B2A] text-[#FFFDF7]'
+                    : 'w-7 h-7 text-xs border-[#C58B2A] bg-[#FDF6E7] text-[#1B365D]'
+                }">#${idx + 1}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-[#1E2A3A] truncate ${isLeader ? 'text-base sm:text-lg font-black text-[#1B365D]' : 'text-sm'}">${p.name}</div>
+                  ${isLeader ? `<div class="text-[10px] uppercase tracking-wider font-extrabold text-[#8A5A10]">Leader</div>` : ''}
+                </div>
               </div>
               <div class="text-right shrink-0">
-                <div class="text-[10px] uppercase text-[#1F7A7A] font-bold">Correct</div>
-                <div class="text-sm font-black text-[#1B365D]">${correct}/${totalGames}</div>
+                <div class="text-[10px] uppercase font-bold ${isLeader ? 'text-[#8A5A10]' : 'text-[#1F7A7A]'}">Correct</div>
+                <div class="font-black text-[#1B365D] ${isLeader ? 'text-lg sm:text-xl' : 'text-sm'}">${correct}/${totalGames}</div>
               </div>
             </article>
           `;
