@@ -1532,14 +1532,16 @@
         }
 
         const kickoff = ev?.date || comp?.date || '';
+        const seasonType = ev?.season?.type ?? ev?.leagues?.[0]?.season?.type?.type;
         const weekNum = ev?.week?.number;
-        let round = 'wc';
-        if (weekNum === 2) round = 'div';
-        else if (weekNum === 3) round = 'conf';
-        else if (weekNum >= 4) round = 'sb';
-        else if (sourceEvents.length === 1 && idx === 0 && mapSeasonTypeToRound(ev?.season?.type) === null) {
-          round = 'sb';
+        let round = null;
+        if (seasonType === 3) {
+          if (weekNum === 2) round = 'div';
+          else if (weekNum === 3) round = 'conf';
+          else if (weekNum >= 4) round = 'sb';
+          else round = 'wc';
         }
+        if (!round) return null;
 
         return {
           round,
