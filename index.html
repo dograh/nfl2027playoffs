@@ -426,12 +426,12 @@
 
     // Pre-populated Wild Card Weekend schedule; picks and winners start empty until submitted/synced
     const games = [
-      { id: 'wc-1', round: 'wc', away: 'Houston Texans', awayRecord: '11-6', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/hou.png', home: 'Baltimore Ravens', homeRecord: '12-5', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/bal.png', kickoff: '2026-12-31T15:00:00-05:00', timeLabel: 'Dec 31 · 3:00 PM', winner: null },
-      { id: 'wc-2', round: 'wc', away: 'Green Bay Packers', awayRecord: '10-7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/gb.png', home: 'Philadelphia Eagles', homeRecord: '13-4', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/phi.png', kickoff: '2027-01-16T20:00:00-05:00', timeLabel: 'Jan 16 · 8:00 PM', winner: null },
-      { id: 'wc-3', round: 'wc', away: 'Denver Broncos', awayRecord: '10-7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/den.png', home: 'Buffalo Bills', homeRecord: '13-4', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/buf.png', kickoff: '2027-01-17T13:00:00-05:00', timeLabel: 'Jan 17 · 1:00 PM', winner: null },
-      { id: 'wc-4', round: 'wc', away: 'Minnesota Vikings', awayRecord: '12-5', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/min.png', home: 'Los Angeles Rams', homeRecord: '11-6', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/lar.png', kickoff: '2027-01-17T16:30:00-05:00', timeLabel: 'Jan 17 · 4:30 PM', winner: null },
-      { id: 'wc-5', round: 'wc', away: 'Los Angeles Chargers', awayRecord: '11-6', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/lac.png', home: 'Pittsburgh Steelers', homeRecord: '11-6', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/pit.png', kickoff: '2027-01-17T20:15:00-05:00', timeLabel: 'Jan 17 · 8:15 PM', winner: null },
-      { id: 'wc-6', round: 'wc', away: 'Tampa Bay Buccaneers', awayRecord: '10-7', awayLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/tb.png', home: 'Detroit Lions', homeRecord: '14-3', homeLogo: 'https://a.espncdn.com/i/teamlogos/nfl/500/det.png', kickoff: '2027-01-18T20:15:00-05:00', timeLabel: 'Jan 18 · 8:15 PM', winner: null },
+      { id: 'wc-1', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-16T16:30:00-05:00', timeLabel: 'Jan 16 · 4:30 PM', winner: null },
+      { id: 'wc-2', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-16T20:00:00-05:00', timeLabel: 'Jan 16 · 8:00 PM', winner: null },
+      { id: 'wc-3', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-17T13:00:00-05:00', timeLabel: 'Jan 17 · 1:00 PM', winner: null },
+      { id: 'wc-4', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-17T16:30:00-05:00', timeLabel: 'Jan 17 · 4:30 PM', winner: null },
+      { id: 'wc-5', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-17T20:15:00-05:00', timeLabel: 'Jan 17 · 8:15 PM', winner: null },
+      { id: 'wc-6', round: 'wc', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-18T20:15:00-05:00', timeLabel: 'Jan 18 · 8:15 PM', winner: null },
 
       { id: 'div-1', round: 'div', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-23T16:30:00-05:00', timeLabel: 'Jan 23 · 4:30 PM', winner: null },
       { id: 'div-2', round: 'div', away: 'TBD', awayRecord: '0-0', awayLogo: '', home: 'TBD', homeRecord: '0-0', homeLogo: '', kickoff: '2027-01-23T20:15:00-05:00', timeLabel: 'Jan 23 · 8:15 PM', winner: null },
@@ -452,6 +452,65 @@
     let isSyncing = false;
     let consecutiveEmptySyncs = 0;
     let lastErrorAction = null;
+
+    function formatEspnTimeLabel(isoDate) {
+      const d = new Date(isoDate);
+      if (Number.isNaN(d.getTime())) return 'TBD';
+      return d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+
+    function mapEspnSeasonTypeToRound(seasonType) {
+      // ESPN postseason / playoff event mapping fallback
+      if (seasonType === 3) return 'wc';
+      return null;
+    }
+
+    async function syncEspnGames() {
+      try {
+        const res = await fetch(`${ESPN_SCOREBOARD_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`ESPN HTTP ${res.status}`);
+        const data = await res.json();
+        const events = Array.isArray(data?.events) ? data.events : [];
+        if (!events.length) return;
+
+        // Only overwrite postseason/playoff games if ESPN returns postseason (type 3) events
+        const postseasonEvents = events.filter(ev => ev?.season?.type === 3 || mapEspnSeasonTypeToRound(ev?.season?.type) === 'wc');
+        const sourceEvents = postseasonEvents.length ? postseasonEvents : [];
+        if (!sourceEvents.length) return;
+
+        const wcGames = games.filter(g => g.round === 'wc');
+        sourceEvents.slice(0, wcGames.length).forEach((ev, idx) => {
+          const target = wcGames[idx];
+          const comp = ev?.competitions?.[0];
+          const competitors = comp?.competitors || [];
+          const away = competitors.find(c => c.homeAway === 'away');
+          const home = competitors.find(c => c.homeAway === 'home');
+          if (!target || !away || !home) return;
+
+          target.away = away.team?.displayName || target.away;
+          target.awayRecord = away.records?.[0]?.summary || target.awayRecord;
+          target.awayLogo = away.team?.logo || target.awayLogo;
+
+          target.home = home.team?.displayName || target.home;
+          target.homeRecord = home.records?.[0]?.summary || target.homeRecord;
+          target.homeLogo = home.team?.logo || target.homeLogo;
+
+          if (ev.date) {
+            target.kickoff = ev.date;
+            target.timeLabel = formatEspnTimeLabel(ev.date);
+          }
+
+          if (comp?.status?.type?.completed) {
+            if (away.winner) target.winner = 'away';
+            else if (home.winner) target.winner = 'home';
+          }
+        });
+
+        renderAll();
+      } catch {
+        // Keep existing games array if ESPN is unreachable
+      }
+    }
 
     function getCurrentRoundId() {
       const now = Date.now();
@@ -1176,6 +1235,7 @@
       setSyncStatus(true);
 
       try {
+        await syncEspnGames();
         let csvText = '';
         let loadedFromWebhook = false;
 
@@ -1290,11 +1350,244 @@
       }
     }
 
+    async function syncESPN(manual = false) {
+      const scoreboardUrl = typeof ESPN_SCOREBOARD_URL === 'string' && ESPN_SCOREBOARD_URL
+        ? ESPN_SCOREBOARD_URL
+        : 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
+
+      try {
+        const sep = scoreboardUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${scoreboardUrl}${sep}t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`ESPN HTTP ${res.status}`);
+        const data = await res.json();
+        const events = Array.isArray(data?.events) ? data.events : [];
+
+        const normalizeTeam = (name = '') => String(name).trim().toLowerCase();
+        const byId = new Map();
+        const byMatchup = new Map();
+
+        events.forEach(ev => {
+          const comp = ev?.competitions?.[0];
+          const competitors = comp?.competitors || [];
+          const awayComp = competitors.find(c => c.homeAway === 'away');
+          const homeComp = competitors.find(c => c.homeAway === 'home');
+          if (!awayComp || !homeComp) return;
+
+          const awayName = awayComp.team?.displayName || awayComp.team?.shortDisplayName || '';
+          const homeName = homeComp.team?.displayName || homeComp.team?.shortDisplayName || '';
+          const awayAbbr = (awayComp.team?.abbreviation || '').toLowerCase();
+          const homeAbbr = (homeComp.team?.abbreviation || '').toLowerCase();
+          const awayRecord = awayComp.records?.[0]?.summary || null;
+          const homeRecord = homeComp.records?.[0]?.summary || null;
+          const awayLogo = awayComp.team?.logo || '';
+          const homeLogo = homeComp.team?.logo || '';
+          const kickoff = ev?.date || null;
+          const completed = Boolean(comp?.status?.type?.completed || ev?.status?.type?.completed);
+          const winner = completed
+            ? (awayComp.winner ? 'away' : homeComp.winner ? 'home' : null)
+            : null;
+
+          const info = {
+            awayName,
+            homeName,
+            awayRecord,
+            homeRecord,
+            awayLogo,
+            homeLogo,
+            kickoff,
+            completed,
+            winner,
+          };
+
+          if (ev.id) byId.set(String(ev.id), info);
+          if (awayName && homeName) {
+            byMatchup.set(`${normalizeTeam(awayName)}@${normalizeTeam(homeName)}`, info);
+          }
+          if (awayAbbr && homeAbbr) {
+            byMatchup.set(`${awayAbbr}@${homeAbbr}`, info);
+          }
+        });
+
+        let updatedCount = 0;
+        games.forEach(g => {
+          const keyByName = `${normalizeTeam(g.away)}@${normalizeTeam(g.home)}`;
+          const match = (g.espnId && byId.get(String(g.espnId))) || byMatchup.get(keyByName);
+          if (!match) return;
+
+          if (match.awayName && g.away === 'TBD') g.away = match.awayName;
+          if (match.homeName && g.home === 'TBD') g.home = match.homeName;
+          if (match.awayRecord) g.awayRecord = match.awayRecord;
+          if (match.homeRecord) g.homeRecord = match.homeRecord;
+          if (match.awayLogo) g.awayLogo = match.awayLogo;
+          if (match.homeLogo) g.homeLogo = match.homeLogo;
+          if (match.kickoff) {
+            g.kickoff = match.kickoff;
+            const dt = new Date(match.kickoff);
+            if (!Number.isNaN(dt.getTime())) {
+              g.timeLabel = dt.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(',', ' ·');
+            }
+          }
+          if (match.completed && match.winner && !g.winner) {
+            g.winner = match.winner;
+          }
+          updatedCount++;
+        });
+
+        if (updatedCount > 0) {
+          renderAll();
+          if (currentTab === 'standings' || currentTab === 'grid') {
+            renderStandingsAndGrid();
+          }
+        }
+        return updatedCount;
+      } catch (err) {
+        if (manual) {
+          showToast(`ESPN sync warning: ${err.message || 'Could not reach ESPN'}`, true);
+        }
+        return 0;
+      }
+    }
+
     function renderAll() {
       renderRoundSwitcher();
       renderMatchups();
       renderPicksForm();
       updateSyncButtonState();
+    }
+
+    function formatKickoffLabel(isoStr) {
+      const dt = new Date(isoStr);
+      if (Number.isNaN(dt.getTime())) return '';
+      return dt.toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      }).replace(',', ' ·');
+    }
+
+    function mapSeasonTypeToRound(seasonType) {
+      // ESPN postseason seasontype is 3; weeks 1-4 map roughly to WC/DIV/CONF/SB
+      if (seasonType === 3) return 'wc';
+      return null;
+    }
+
+    async function syncEspnGames() {
+      const urls = [
+        `${ESPN_SCOREBOARD_URL}?seasontype=3&t=${Date.now()}`,
+        `${ESPN_SCOREBOARD_URL}?t=${Date.now()}`,
+      ];
+
+      let events = [];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data?.events) && data.events.length > 0) {
+            events = data.events;
+            break;
+          }
+        } catch {
+          // Try next endpoint
+        }
+      }
+
+      if (!events.length) return false;
+
+      const postseasonEvents = events.filter(ev => {
+        const st = ev?.season?.type ?? ev?.leagues?.[0]?.season?.type?.type;
+        return st === 3;
+      });
+      const sourceEvents = postseasonEvents.length ? postseasonEvents : events;
+
+      const roundBuckets = {
+        wc: games.filter(g => g.round === 'wc'),
+        div: games.filter(g => g.round === 'div'),
+        conf: games.filter(g => g.round === 'conf'),
+        sb: games.filter(g => g.round === 'sb'),
+      };
+
+      const mapped = sourceEvents.map((ev, idx) => {
+        const comp = ev?.competitions?.[0];
+        const competitors = comp?.competitors || [];
+        const awayComp = competitors.find(c => c.homeAway === 'away') || competitors[0];
+        const homeComp = competitors.find(c => c.homeAway === 'home') || competitors[1];
+        if (!awayComp || !homeComp) return null;
+
+        const awayRecord =
+          awayComp.records?.find(r => /total/i.test(r.name || r.type || ''))?.summary ||
+          awayComp.records?.[0]?.summary ||
+          '0-0';
+        const homeRecord =
+          homeComp.records?.find(r => /total/i.test(r.name || r.type || ''))?.summary ||
+          homeComp.records?.[0]?.summary ||
+          '0-0';
+
+        const isCompleted = Boolean(comp?.status?.type?.completed || ev?.status?.type?.completed);
+        let winner = null;
+        if (isCompleted) {
+          if (awayComp.winner) winner = 'away';
+          else if (homeComp.winner) winner = 'home';
+        }
+
+        const kickoff = ev?.date || comp?.date || '';
+        const weekNum = ev?.week?.number;
+        let round = 'wc';
+        if (weekNum === 2) round = 'div';
+        else if (weekNum === 3) round = 'conf';
+        else if (weekNum >= 4) round = 'sb';
+        else if (sourceEvents.length === 1 && idx === 0 && mapSeasonTypeToRound(ev?.season?.type) === null) {
+          round = 'sb';
+        }
+
+        return {
+          round,
+          away: awayComp.team?.displayName || awayComp.team?.shortDisplayName || 'TBD',
+          awayRecord,
+          awayLogo: awayComp.team?.logo || '',
+          home: homeComp.team?.displayName || homeComp.team?.shortDisplayName || 'TBD',
+          homeRecord,
+          homeLogo: homeComp.team?.logo || '',
+          kickoff,
+          timeLabel: formatKickoffLabel(kickoff),
+          winner,
+        };
+      }).filter(Boolean);
+
+      if (!mapped.length) return false;
+
+      const byRound = { wc: [], div: [], conf: [], sb: [] };
+      mapped.forEach(item => {
+        if (byRound[item.round]) byRound[item.round].push(item);
+      });
+
+      Object.keys(roundBuckets).forEach(roundId => {
+        const slots = roundBuckets[roundId];
+        const incoming = byRound[roundId];
+        if (!incoming.length) return;
+        slots.forEach((slot, i) => {
+          const next = incoming[i];
+          if (!next) return;
+          slot.away = next.away;
+          slot.awayRecord = next.awayRecord;
+          slot.awayLogo = next.awayLogo;
+          slot.home = next.home;
+          slot.homeRecord = next.homeRecord;
+          slot.homeLogo = next.homeLogo;
+          if (next.kickoff) {
+            slot.kickoff = next.kickoff;
+            slot.timeLabel = next.timeLabel || slot.timeLabel;
+          }
+          if (next.winner) {
+            slot.winner = next.winner;
+          }
+        });
+      });
+
+      currentRound = getCurrentRoundId();
+      renderAll();
+      return true;
     }
 
     // --- Live Game Banner (ESPN scoreboard + box score summary, hidden when no game is live) ---
@@ -1649,8 +1942,7 @@
         hideLiveBanner();
       }
     }
-
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       window.addEventListener('error', (event) => {
         renderErrorState('Runtime Error', event.message || 'An unexpected script error occurred.');
       });
@@ -1660,7 +1952,7 @@
       });
       switchTab('matchups');
       renderAll();
-      loadSheetPicks(true);
+      syncEspnGames().finally(() => loadSheetPicks(true));
       refreshLiveGamesBanner();
       setInterval(refreshLiveGamesBanner, 20000);
       if (liveClockTickTimer) clearInterval(liveClockTickTimer);
