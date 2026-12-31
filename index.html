@@ -1023,7 +1023,7 @@
         const unlockStr = lockInfo.cutoffDate.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
         container.innerHTML = `<div class="col-span-full bg-[#FAF4E8] border-2 border-[#E3D5BC] rounded-xl py-4 px-4 font-mono text-xs text-[#7C6248]">Standings unlock at ${unlockStr}.</div>`;
         document.getElementById('gridHead').innerHTML = '';
-        document.getElementById('gridBody').innerHTML = `<tr><td class="py-4 px-3 text-[#6B5B45]">Picks grid unlocks at ${unlockStr}.</td></tr>`;
+        document.getElementById('gridBody').innerHTML = `<tr><td class="bg-[#FAF4E8] py-4 px-4 font-mono text-xs text-[#7C6248]">Picks grid unlocks at ${unlockStr}.</td></tr>`;
         return;
       }
 
