@@ -93,6 +93,26 @@
       transform: none;
     }
 
+    /* Top navigation tabs: distinct default, hover, active, active-hover, and pressed states */
+    .tab-btn {
+      box-shadow: 0 4px 0 #CBB99B;
+      transform: translateY(-2px);
+      transition: transform 90ms ease, box-shadow 90ms ease, background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .tab-btn:hover {
+      background-color: #FAF4E8;
+      border-color: #1B365D;
+      color: #1B365D;
+      box-shadow: 0 5px 0 #1B365D;
+      transform: translateY(-3px);
+    }
+
+    .tab-btn:active {
+      box-shadow: 0 1px 0 #1B365D;
+      transform: translateY(1px);
+    }
+
     .tab-btn.is-active {
       background-color: #1B365D;
       border-color: #1B365D;
@@ -105,8 +125,8 @@
       background-color: #12243F;
       border-color: #12243F;
       color: #FFFDF7;
-      box-shadow: 0 4px 0 #1F7A7A;
-      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #1F7A7A;
+      transform: translateY(-3px);
     }
 
     .tab-btn.is-active:active {
@@ -114,10 +134,25 @@
       transform: translateY(1px);
     }
 
-    .tab-btn.is-active:hover {
-      background-color: #12243F;
-      border-color: #12243F;
-      color: #FFFDF7;
+    .btn-3d {
+      box-shadow: 0 5px 0 #1F7A7A;
+      transform: translateY(0);
+      transition: transform 100ms ease, box-shadow 100ms ease, background-color 120ms ease;
+    }
+
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 0 #1F7A7A;
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #1F7A7A;
+    }
+
+    .btn-3d:disabled {
+      box-shadow: 0 0 0 transparent;
+      transform: translateY(4px);
     }
 
     @keyframes spinSlow {
@@ -337,7 +372,7 @@
           </div>
           <div id="picksGamesContainer" class="grid grid-cols-1 gap-3"></div>
           <div class="flex justify-end">
-            <button id="submitPicksBtn" type="submit" class="w-full sm:w-auto py-2.5 px-6 rounded-xl border-2 border-[#1B365D] bg-[#1B365D] text-[#FFFDF7] font-mono text-xs font-black tracking-wide hover:bg-[#142947] transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <button id="submitPicksBtn" type="submit" class="btn-3d w-full sm:w-auto py-2.5 px-6 rounded-xl border-2 border-[#1B365D] bg-[#1B365D] text-[#FFFDF7] font-mono text-xs font-black tracking-wide hover:bg-[#142947] disabled:opacity-50 disabled:cursor-not-allowed">
               SUBMIT PICKS
             </button>
           </div>
@@ -354,7 +389,7 @@
           </div>
           <div id="confirmationPicksList" class="max-w-md mx-auto text-left bg-[#FFFDF7] border-2 border-[#D6C4A5] rounded-xl p-3 space-y-1.5 font-mono text-xs text-[#1E2A3A]"></div>
           <div class="pt-1">
-            <button type="button" onclick="returnToHomeFromConfirmation()" class="w-full sm:w-auto py-2.5 px-6 rounded-xl border-2 border-[#1B365D] bg-[#1B365D] text-[#FFFDF7] font-mono text-xs font-black tracking-wide hover:bg-[#142947] transition">
+            <button type="button" onclick="returnToHomeFromConfirmation()" class="btn-3d w-full sm:w-auto py-2.5 px-6 rounded-xl border-2 border-[#1B365D] bg-[#1B365D] text-[#FFFDF7] font-mono text-xs font-black tracking-wide hover:bg-[#142947]">
               BACK TO HOME
             </button>
           </div>
@@ -1194,7 +1229,7 @@
         const headers = rows[0].map(h => h.trim().toLowerCase());
         const nameIdx = headers.indexOf('name') !== -1 ? headers.indexOf('name') : 1;
         const roundGames = games.filter(g => g.round === currentRound);
-        const parsedPlayers = [];
+        const playersByName = new Map();
 
         games.forEach(g => {
           g.winner = null;
@@ -1233,10 +1268,11 @@
           // Discard rows missing a player name or any game pick in the current round
           if (!hasAllRoundPicks) continue;
 
-          parsedPlayers.push({ name: label, picks });
+          // Overwrite any earlier submission with the same name (case-insensitive) so the latest row wins
+          playersByName.set(label.toLowerCase(), { name: label, picks });
         }
 
-        players = parsedPlayers;
+        players = Array.from(playersByName.values());
         clearErrorState();
         const suffix = loadedFromWebhook ? ' (via script)' : '';
         setSyncStatus(false, `Synced ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${suffix}`);
